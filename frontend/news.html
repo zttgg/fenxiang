@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 | 时间：2026-11-19 | 大模型：Tencent Hunyuan Hy
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="智享校园生活助手 - 科技新闻列表">
+  <title>科技新闻列表 | 赵雨欣</title>
+  <link rel="stylesheet" href="css/zyx_style.css">
+</head>
+<body>
+  <canvas id="zyx_canvas" aria-hidden="true"></canvas>
+
+  <div class="zyx_page">
+    <header class="zyx_header">
+      <span class="zyx_badge">科技资讯 / 课程测试数据</span>
+      <h1 class="zyx_title zyx_title--small">科技新闻列表</h1>
+      <p class="zyx_subtitle">数据来自 MySQL 数据表，经由后端接口返回并在页面渲染</p>
+    </header>
+
+    <main class="zyx_main">
+      <div class="zyx_news_api">
+        <span class="zyx_news_api-label">后端接口链接</span>
+        <a id="zyx_news_api_link" class="zyx_news_api-link" href="/api/zyx_news_list" target="_blank">/api/zyx_news_list</a>
+        <span id="zyx_news_total" class="zyx_news_total">加载中...</span>
+      </div>
+
+      <div id="zyx_news_status" class="zyx_db_status" role="alert" aria-live="polite"></div>
+      <div id="zyx_news_list" class="zyx_news_grid"></div>
+
+      <details class="zyx_news_raw">
+        <summary>查看后端返回的原始 JSON 数据</summary>
+        <pre id="zyx_news_json"></pre>
+      </details>
+
+      <p class="zyx_db_tip">说明：以下为课程测试数据，仅用于演示前后端与数据库的交互流程。</p>
+      <a class="zyx_db_back" href="index.html">← 返回首页</a>
+    </main>
+  </div>
+
+  <script src="js/zyx_main.js"></script>
+  <script src="js/zyx_news.js"></script>
+</body>
+</html>

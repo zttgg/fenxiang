@@ -1,5 +1,5 @@
 <!--
-姓名：赵雨欣 | 学号：24001011029 | 时间：2026-11-19 | 大模型：DeepSeek-V4.1-Flash
+姓名：赵雨欣 | 学号：24001011029 | 时间：2026-11-19 | 大模型：Tencent Hunyuan Hy
 -->
 
 # AGENTS.md
@@ -21,9 +21,9 @@
   ```
 
 - 后端依赖安装：`npm i 包名`
-- 数据库：MySQL。数据库凭据（用户名、密码、主机、库名）统一写入 `backend/.env`，
-  变量名为 `DB_USER`、`DB_PASSWORD`、`DB_HOST`、`DB_NAME`；
-  凭据不得出现在任何代码中，也不得出现在本文件中；`.env` 同时加入 `.gitignore`。
+- 数据库：MySQL（连接凭据按 `backend/.env` 配置，不在本文件中明文记录）
+- 数据库凭据写入 `backend/.env`（变量名：`DB_USER`、`DB_PASSWORD`、`DB_HOST`、`DB_NAME`），
+  不得出现在代码或 `AGENTS.md` 中；`.env` 同时加入 `.gitignore`
 - 根据后端的要求自行建立和修改数据库表，每张表建立后，
   插入至少 8 条有真实业务意义的测试数据
 

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 | 时间：2026-11-19 | 大模型：Tencent Hunyuan Hy
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="智享校园生活助手 - 图文列表">
+  <title>图文列表 | 赵雨欣</title>
+  <link rel="stylesheet" href="css/zyx_style.css">
+</head>
+<body>
+  <canvas id="zyx_canvas" aria-hidden="true"></canvas>
+
+  <div class="zyx_page">
+    <header class="zyx_header">
+      <span class="zyx_badge">图文资讯 / 课程测试数据</span>
+      <h1 class="zyx_title zyx_title--small">图文列表</h1>
+      <p class="zyx_subtitle">按分类筛选图文，内容来自后端接口与 MySQL 数据表</p>
+    </header>
+
+    <main class="zyx_main">
+      <div class="zyx_news_api">
+        <span class="zyx_news_api-label">后端接口链接</span>
+        <a id="zyx_image_api_link" class="zyx_news_api-link" href="/api/zyx_gallery" target="_blank">/api/zyx_gallery</a>
+        <span id="zyx_image_total" class="zyx_news_total">加载中...</span>
+      </div>
+
+      <div id="zyx_gallery_filters" class="zyx_gallery_filters"></div>
+      <p id="zyx_gallery_count" class="zyx_gallery_count">本次共返回 0 条图文（数据来自接口 /api/zyx_gallery）</p>
+
+      <div id="zyx_image_status" class="zyx_db_status" role="alert" aria-live="polite"></div>
+      <div id="zyx_image_list" class="zyx_image_grid"></div>
+
+      <details class="zyx_news_raw">
+        <summary>查看后端返回的原始 JSON 数据</summary>
+        <pre id="zyx_image_json"></pre>
+      </details>
+
+      <p class="zyx_db_tip">说明：配图为本地真实照片（来源 Unsplash，已下载到项目内），文字内容为课程测试数据，仅用于功能演示。</p>
+      <a class="zyx_db_back" href="index.html">← 返回首页</a>
+    </main>
+  </div>
+
+  <script src="js/zyx_main.js"></script>
+  <script src="js/zyx_image.js"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 | 时间：2026-11-19 | 大模型：Tencent Hunyuan Hy
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="智享校园生活助手 - MySQL 数据库连接测试">
+  <title>数据库连接 | 赵雨欣</title>
+  <link rel="stylesheet" href="css/zyx_style.css">
+</head>
+<body>
+  <canvas id="zyx_canvas" aria-hidden="true"></canvas>
+
+  <div class="zyx_page zyx_page--narrow">
+    <header class="zyx_header">
+      <span class="zyx_badge">MySQL 连接测试</span>
+      <h1 class="zyx_title zyx_title--small">数据库连接</h1>
+      <p class="zyx_subtitle">输入用户名与密码，通过后端接口验证 MySQL 连接状态</p>
+    </header>
+
+    <main class="zyx_db_panel">
+      <form id="zyx_db_form" class="zyx_db_form">
+        <label class="zyx_db_label" for="zyx_db_user">用户名</label>
+        <input class="zyx_db_input" type="text" id="zyx_db_user" name="zyx_user" autocomplete="username" placeholder="请输入用户名">
+
+        <label class="zyx_db_label" for="zyx_db_password">密码</label>
+        <input class="zyx_db_input" type="password" id="zyx_db_password" name="zyx_password" autocomplete="current-password" placeholder="请输入密码">
+
+        <button class="zyx_db_button" type="submit" id="zyx_db_submit">连接数据库</button>
+      </form>
+
+      <div id="zyx_db_status" class="zyx_db_status" role="alert" aria-live="polite"></div>
+      <p class="zyx_db_tip">默认账号由后端从 <code>backend/.env</code> 读取，前端代码不保存明文密码。</p>
+      <a class="zyx_db_back" href="index.html">← 返回首页</a>
+    </main>
+  </div>
+
+  <script src="js/zyx_main.js"></script>
+  <script src="js/zyx_database.js"></script>
+</body>
+</html>
