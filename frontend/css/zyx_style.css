@@ -1,0 +1,247 @@
+/*
+姓名：赵雨欣 | 学号：24001011029 | 时间：2026-11-19 | 大模型：Tencent Hunyuan Hy
+*/
+
+:root {
+  --zyx_bg: #070b1a;
+  --zyx_text: #e9edfb;
+  --zyx_muted: #a7b4d0;
+  --zyx_accent: #5eead4;
+  --zyx_accent-alt: #818cf8;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+  color: var(--zyx_text);
+  background:
+    radial-gradient(circle at 15% 15%, rgba(94, 234, 212, 0.12), transparent 40%),
+    radial-gradient(circle at 85% 75%, rgba(129, 140, 248, 0.16), transparent 45%),
+    var(--zyx_bg);
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#zyx_canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.zyx_page {
+  position: relative;
+  z-index: 1;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 72px 24px 40px;
+}
+
+.zyx_header {
+  text-align: center;
+  margin-bottom: 60px;
+}
+
+.zyx_badge {
+  display: inline-block;
+  padding: 8px 20px;
+  border: 1px solid rgba(94, 234, 212, 0.4);
+  border-radius: 999px;
+  background: rgba(94, 234, 212, 0.08);
+  color: var(--zyx_accent);
+  font-size: 13px;
+  letter-spacing: 3px;
+}
+
+.zyx_title {
+  margin: 24px 0 14px;
+  font-size: clamp(34px, 6vw, 58px);
+  line-height: 1.2;
+  letter-spacing: 2px;
+  background: linear-gradient(100deg, #ffffff 10%, var(--zyx_accent) 55%, var(--zyx_accent-alt) 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.zyx_subtitle {
+  color: var(--zyx_muted);
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+.zyx_meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 32px;
+  list-style: none;
+}
+
+.zyx_meta li {
+  min-width: 168px;
+  padding: 14px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(12px);
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.zyx_meta li:hover {
+  transform: translateY(-3px);
+  border-color: rgba(94, 234, 212, 0.5);
+}
+
+.zyx_meta span {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--zyx_muted);
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.zyx_meta strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.zyx_section-head {
+  margin-bottom: 22px;
+}
+
+.zyx_section-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 25px;
+  letter-spacing: 1px;
+}
+
+.zyx_section-head h2::before {
+  content: "";
+  width: 5px;
+  height: 24px;
+  border-radius: 4px;
+  background: linear-gradient(var(--zyx_accent), var(--zyx_accent-alt));
+}
+
+.zyx_section-head p {
+  margin-top: 10px;
+  padding-left: 17px;
+  color: var(--zyx_muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.zyx_nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
+  gap: 20px;
+}
+
+.zyx_card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 186px;
+  padding: 24px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 20px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.03));
+  backdrop-filter: blur(16px);
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.zyx_card::after {
+  content: "";
+  position: absolute;
+  top: -60px;
+  right: -60px;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(94, 234, 212, 0.22), transparent 70%);
+}
+
+.zyx_card:hover {
+  transform: translateY(-7px);
+  border-color: rgba(94, 234, 212, 0.6);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.38);
+}
+
+.zyx_card--plan {
+  cursor: default;
+  border-style: dashed;
+  opacity: 0.62;
+}
+
+.zyx_card--plan:hover {
+  transform: none;
+  border-color: rgba(255, 255, 255, 0.13);
+  box-shadow: none;
+}
+
+.zyx_card-icon {
+  color: var(--zyx_accent);
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.zyx_card-title {
+  margin-top: 16px;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.zyx_card-desc {
+  flex: 1;
+  margin-top: 10px;
+  color: var(--zyx_muted);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.zyx_card-arrow {
+  margin-top: 14px;
+  color: var(--zyx_accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.zyx_footer {
+  margin-top: 68px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: #8391b4;
+  font-size: 13px;
+  text-align: center;
+  letter-spacing: 1px;
+}
+
+@media (max-width: 640px) {
+  .zyx_page {
+    padding: 44px 16px 28px;
+  }
+
+  .zyx_meta li {
+    width: 100%;
+  }
+
+  .zyx_header {
+    margin-bottom: 44px;
+  }
+}

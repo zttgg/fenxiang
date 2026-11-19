@@ -1,0 +1,12 @@
+# 姓名：赵雨欣 | 学号：24001011029 | 时间：2026-11-19 | 大模型：Tencent Hunyuan Hy
+
+# 依赖目录
+node_modules/
+
+# 环境变量文件（数据库凭据禁止入库）
+.env
+
+# 日志、系统文件与 Word 临时锁文件
+npm-debug.log*
+.DS_Store
+~$*
