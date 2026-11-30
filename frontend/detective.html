@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 | 时间：2026-11-30 | 大模型：deepseek-flash
+
+【页面说明】
+  AI 迷雾侦探社：LLM 驱动的互动推理游戏。
+  玩家搜查地点、审问嫌疑人、出示证据，最后指认真凶；
+  真相只保存在后端，前端拿到的是公开档案。
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI 迷雾侦探社 - 大模型分饰多嫌疑人，玩家搜查现场、审问嫌疑人、指认真凶的互动推理游戏">
+  <title>AI 迷雾侦探社 | 赵雨欣</title>
+  <link rel="stylesheet" href="css/zyx_style.css">
+  <link rel="stylesheet" href="css/zyx_detective.css?v=2">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <canvas id="zyx_canvas" aria-hidden="true"></canvas>
+
+  <header class="zyx_topbar">
+    <div class="zyx_topbar_inner">
+      <a class="zyx_topbar_brand" href="index.html"><span class="zyx_topbar_dot"></span>TECH NEWS</a>
+      <nav class="zyx_topbar_nav" aria-label="站内导航">
+        <a href="index.html">首页</a>
+        <a href="detective.html" class="zyx_topbar_active">AI 侦探社</a>
+        <a href="detective-guide.html">跟做手册</a>
+        <a href="tutor.html">答疑助教</a>
+        <a href="travel.html">旅行规划</a>
+        <a href="video.html">视频助教</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="zyx_detective_layout">
+    <!-- ==================== 开始页 ==================== -->
+    <section id="zyx_detective_start" class="zyx_detective_start">
+      <span class="zyx_badge">AI DETECTIVE THEATER</span>
+      <h1 class="zyx_detective_hero">AI 迷雾侦探社</h1>
+      <p class="zyx_detective_lead">
+        四个嫌疑人，一个真凶。你可以搜查现场、审问任何人、出示证据逼问；AI 分饰每一名嫌疑人，
+        真相只藏在后端。最后，指认你认定的凶手。
+      </p>
+
+      <div class="zyx_detective_start_grid">
+        <article class="zyx_detective_start_card zyx_detective_start_card--case">
+          <span class="zyx_detective_kicker">内置案件</span>
+          <h2>雨夜 · 第七排书架</h2>
+          <p>校图书馆古籍失窃案。暴雨、监控雪花、四个留在四楼的人。开箱即玩，适合课堂现场演示。</p>
+          <ul class="zyx_detective_meta_list">
+            <li>难度 <strong>★★☆</strong></li>
+            <li>嫌疑人 <strong>4 名</strong></li>
+            <li>地点 <strong>6 处</strong></li>
+            <li>线索 <strong>8 条</strong></li>
+          </ul>
+          <button id="zyx_detective_demo" class="zyx_detective_btn zyx_detective_btn--primary" type="button">开始调查 →</button>
+        </article>
+
+        <article class="zyx_detective_start_card">
+          <span class="zyx_detective_kicker">AI 即时生成</span>
+          <h2>换一桩新案子</h2>
+          <p>输入一个主题，豆包会现场设计案件、嫌疑人、线索和真相。每次生成都不一样。</p>
+          <label for="zyx_detective_theme">案件主题</label>
+          <input id="zyx_detective_theme" type="text" maxlength="40" placeholder="例如：民国上海、孤岛别墅、校园社团">
+          <label for="zyx_detective_difficulty">难度</label>
+          <select id="zyx_detective_difficulty">
+            <option value="★☆☆">轻松</option>
+            <option value="★★☆" selected>标准</option>
+            <option value="★★★">烧脑</option>
+          </select>
+          <button id="zyx_detective_generate" class="zyx_detective_btn" type="button">生成新案件 ✨</button>
+          <p id="zyx_detective_generate_tip" class="zyx_detective_tip">生成通常需要 10–30 秒，失败会自动切换到内置案件。</p>
+        </article>
+      </div>
+
+      <div class="zyx_detective_concept">
+        <div>
+          <span class="zyx_detective_kicker">为什么不是知识库</span>
+          <p>知识库是“问文档”，这个游戏是“问一个有秘密的人”。同一句话，出示不同证据，嫌疑人的反应完全不同；真相只存后端，前端拿不到答案。</p>
+        </div>
+        <div>
+          <span class="zyx_detective_kicker">技术亮点</span>
+          <p>同一模型用不同 system 人设分饰 4 名嫌疑人；案件 JSON 由模型生成并做后端校验；评分用确定性规则，AI 只负责写结案陈词。</p>
+        </div>
+      </div>
+
+      <div class="zyx_detective_status_row">
+        <span id="zyx_detective_status" class="zyx_chat_status">就绪</span>
+        <span class="zyx_chat_service">服务侧：火山方舟（豆包）</span>
+      </div>
+      <p class="zyx_chat_model_line">模型：<span id="zyx_detective_model">加载中...</span></p>
+      <p class="zyx_chat_model_line">接口：<span>GET /api/detective/demo · POST /api/detective/interrogate · POST /api/detective/accuse</span></p>
+    </section>
+
+    <!-- ==================== 游戏页 ==================== -->
+    <section id="zyx_detective_game" class="zyx_detective_game zyx_detective_hidden">
+      <header class="zyx_detective_casebar">
+        <div>
+          <span class="zyx_detective_kicker">CASE FILE</span>
+          <h1 id="zyx_detective_title">案件标题</h1>
+          <p id="zyx_detective_subtitle" class="zyx_detective_casebar_sub">副标题</p>
+        </div>
+        <div class="zyx_detective_casebar_stats">
+          <span id="zyx_detective_game_status" class="zyx_chat_status">就绪</span>
+          <span>线索 <strong id="zyx_detective_clue_count">0/0</strong></span>
+          <span>提问 <strong id="zyx_detective_question_count">0</strong></span>
+          <span>提示 <strong id="zyx_detective_hint_count">0</strong></span>
+          <span>难度 <strong id="zyx_detective_difficulty_out">★★☆</strong></span>
+        </div>
+        <div class="zyx_detective_casebar_actions">
+          <button id="zyx_detective_new" class="zyx_detective_btn zyx_detective_btn--ghost" type="button">换一局</button>
+          <button id="zyx_detective_accuse_open" class="zyx_detective_btn zyx_detective_btn--danger" type="button">指认真凶</button>
+        </div>
+      </header>
+      <p id="zyx_detective_notice" class="zyx_detective_notice zyx_detective_hidden"></p>
+
+      <div class="zyx_detective_grid">
+        <!-- 左栏：档案、地点、线索 -->
+        <aside class="zyx_detective_col">
+          <section class="zyx_detective_panel">
+            <h2 class="zyx_detective_panel_title">案件档案</h2>
+            <dl class="zyx_detective_dossier">
+              <div><dt>死者</dt><dd id="zyx_detective_victim">—</dd></div>
+              <div><dt>时间</dt><dd id="zyx_detective_time">—</dd></div>
+              <div><dt>地点</dt><dd id="zyx_detective_place">—</dd></div>
+            </dl>
+            <p id="zyx_detective_intro" class="zyx_detective_intro"></p>
+            <p id="zyx_detective_found" class="zyx_detective_found"></p>
+          </section>
+
+          <section class="zyx_detective_panel">
+            <h2 class="zyx_detective_panel_title">搜查地点 <span class="zyx_detective_panel_hint">点击搜查</span></h2>
+            <div id="zyx_detective_locations" class="zyx_detective_locations"></div>
+            <p id="zyx_detective_search_result" class="zyx_detective_search_result">选择一处地点开始搜查。</p>
+          </section>
+
+          <section class="zyx_detective_panel">
+            <h2 class="zyx_detective_panel_title">线索板 <span class="zyx_detective_panel_hint">点击线索可在审问时出示</span></h2>
+            <div id="zyx_detective_clues" class="zyx_detective_clues">
+              <p class="zyx_detective_empty">还没有找到线索。</p>
+            </div>
+          </section>
+        </aside>
+
+        <!-- 中栏：嫌疑人 + 审讯 -->
+        <section class="zyx_detective_col zyx_detective_col--main">
+          <section class="zyx_detective_panel zyx_detective_interrogation">
+            <div class="zyx_detective_panel_head">
+              <h2 class="zyx_detective_panel_title">审讯室</h2>
+              <span class="zyx_detective_panel_hint">选择嫌疑人开始问话</span>
+            </div>
+            <div id="zyx_detective_suspects" class="zyx_detective_suspects"></div>
+            <div id="zyx_detective_profile" class="zyx_detective_profile"></div>
+            <div id="zyx_detective_chat" class="zyx_detective_chat" aria-live="polite"></div>
+            <div id="zyx_detective_evidence_bar" class="zyx_detective_evidence_bar zyx_detective_hidden">
+              <span>将出示：<strong id="zyx_detective_evidence_name"></strong></span>
+              <button id="zyx_detective_evidence_clear" class="zyx_detective_linkbtn" type="button">取消</button>
+            </div>
+            <form id="zyx_detective_form" class="zyx_detective_form">
+              <input id="zyx_detective_input" type="text" maxlength="300" autocomplete="off" placeholder="输入你的问题，例如：21:15 你在哪里？">
+              <button id="zyx_detective_send" class="zyx_detective_btn zyx_detective_btn--primary" type="submit">发问 →</button>
+            </form>
+            <div id="zyx_detective_chat_tip" class="zyx_detective_tip" role="alert"></div>
+          </section>
+        </section>
+
+        <!-- 右栏：提示、指认、玩法 -->
+        <aside class="zyx_detective_col">
+          <section class="zyx_detective_panel">
+            <h2 class="zyx_detective_panel_title">侦探助手</h2>
+            <p class="zyx_detective_side_text">卡住时，让 AI 搭档给一句不剧透的提示。</p>
+            <button id="zyx_detective_hint_btn" class="zyx_detective_btn" type="button">给我一句提示</button>
+            <p id="zyx_detective_hint_out" class="zyx_detective_hint_out">提示会出现在这里。</p>
+          </section>
+
+          <section id="zyx_detective_accuse_panel" class="zyx_detective_panel zyx_detective_accuse_panel">
+            <h2 class="zyx_detective_panel_title">指认真凶</h2>
+            <p class="zyx_detective_side_text">指认后本局结束，真相与评分会一起公布。</p>
+            <select id="zyx_detective_accuse_select" class="zyx_detective_select"></select>
+            <button id="zyx_detective_accuse_btn" class="zyx_detective_btn zyx_detective_btn--danger" type="button">提交指认</button>
+          </section>
+
+          <section class="zyx_detective_panel">
+            <h2 class="zyx_detective_panel_title">玩法</h2>
+            <ol class="zyx_detective_rules">
+              <li>搜查地点，收集线索。</li>
+              <li>选择嫌疑人，自由审问。</li>
+              <li>点线索选中证据，再发问，逼他露出破绽。</li>
+              <li>随时可以指认，但只有一次机会。</li>
+            </ol>
+          </section>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- 生成中遮罩 -->
+  <div id="zyx_detective_loading" class="zyx_detective_overlay zyx_detective_hidden">
+    <div class="zyx_detective_loading_card">
+      <span class="zyx_detective_loading_ring"></span>
+      <h2>AI 正在写一桩新案子…</h2>
+      <p id="zyx_detective_loading_text">设计嫌疑人、铺设线索、藏好真相</p>
+    </div>
+  </div>
+
+  <!-- 结案弹窗 -->
+  <div id="zyx_detective_result" class="zyx_detective_overlay zyx_detective_hidden" role="dialog" aria-modal="true">
+    <div class="zyx_detective_result_card">
+      <div class="zyx_detective_result_head">
+        <span id="zyx_detective_result_kicker" class="zyx_detective_kicker">CASE CLOSED</span>
+        <h2 id="zyx_detective_result_title">真相大白</h2>
+        <div class="zyx_detective_rank_row">
+          <span id="zyx_detective_rank" class="zyx_detective_rank">S</span>
+          <span><strong id="zyx_detective_score">100</strong> 分</span>
+          <span id="zyx_detective_evidence_score" class="zyx_detective_panel_hint">关键线索 0/0</span>
+        </div>
+      </div>
+      <div class="zyx_detective_result_body">
+        <p><strong>真凶：</strong><span id="zyx_detective_culprit"></span></p>
+        <p><strong>动机：</strong><span id="zyx_detective_motive"></span></p>
+        <p><strong>手法：</strong><span id="zyx_detective_method"></span></p>
+        <p><strong>推理链：</strong><span id="zyx_detective_explanation"></span></p>
+        <div id="zyx_detective_key_clues" class="zyx_detective_key_clues"></div>
+        <blockquote id="zyx_detective_report" class="zyx_detective_report"></blockquote>
+      </div>
+      <div class="zyx_detective_result_actions">
+        <button id="zyx_detective_result_close" class="zyx_detective_btn zyx_detective_btn--ghost" type="button">看看现场</button>
+        <button id="zyx_detective_restart" class="zyx_detective_btn zyx_detective_btn--primary" type="button">再来一局 →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/zyx_main.js"></script>
+  <script src="js/zyx_detective.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 | 时间：2026-11-26 | 大模型：Tencent Hunyuan Hy
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="LLM 视频学习助教 - 时间轴绑定的 AI 知识点、定点问答与自测出题">
+  <title>LLM 视频学习助教 | 赵雨欣</title>
+  <link rel="stylesheet" href="css/zyx_style.css">
+  <link rel="stylesheet" href="css/zyx_video.css?v=4">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <canvas id="zyx_canvas" aria-hidden="true"></canvas>
+
+  <header class="zyx_topbar">
+    <div class="zyx_topbar_inner">
+      <a class="zyx_topbar_brand" href="index.html"><span class="zyx_topbar_dot"></span>TECH NEWS</a>
+      <nav class="zyx_topbar_nav" aria-label="站内导航">
+        <a href="index.html">首页</a>
+        <a href="video.html" class="zyx_topbar_active">视频助教</a>
+        <a href="tutor.html">答疑助教</a>
+        <a href="travel.html">旅行规划</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="zyx_video_layout">
+    <section class="zyx_video_col">
+      <div class="zyx_video_panel">
+        <div class="zyx_video_panel_head">
+          <h2>视频播放区</h2>
+          <span id="zyx_video_title" class="zyx_video_badge">未加载字幕</span>
+        </div>
+
+        <video id="zyx_video_player" class="zyx_video_player" controls preload="metadata">
+          您的浏览器不支持 video 标签。
+        </video>
+
+        <div class="zyx_video_source">
+          <label for="zyx_video_file">① 选择本地视频（上传后自动生成字幕）</label>
+          <input id="zyx_video_file" type="file" accept="video/*">
+          <p id="zyx_video_asr_info" class="zyx_video_hint"></p>
+          <label for="zyx_video_url">② 或粘贴在线视频地址</label>
+          <div class="zyx_video_url_row">
+            <input id="zyx_video_url" type="text" placeholder="https://example.com/lesson.mp4">
+            <button id="zyx_video_url_btn" class="zyx_chat_mode_btn" type="button">加载</button>
+          </div>
+        </div>
+
+        <div class="zyx_video_subtitle_source">
+          <label for="zyx_subtitle_file">③ 上传字幕（SRT / VTT），或点"加载示例字幕"直接体验</label>
+          <div class="zyx_video_url_row">
+            <input id="zyx_subtitle_file" type="file" accept=".srt,.vtt,.txt">
+            <button id="zyx_subtitle_demo" class="zyx_chat_mode_btn" type="button">加载示例字幕</button>
+          </div>
+          <p id="zyx_subtitle_info" class="zyx_video_hint">示例内容：计算机网络 · TCP 三次握手（带时间戳）</p>
+        </div>
+      </div>
+
+      <div class="zyx_video_panel zyx_video_timeline_panel">
+        <div class="zyx_video_panel_head">
+          <h2>时间轴标记</h2>
+          <span class="zyx_video_hint">点击彩色圆点跳转到视频对应位置</span>
+        </div>
+        <div id="zyx_video_timeline" class="zyx_video_timeline"></div>
+        <div class="zyx_video_legend">
+          <span><i class="zyx_video_dot zyx_video_dot--concept"></i>核心概念</span>
+          <span><i class="zyx_video_dot zyx_video_dot--warning"></i>易错提醒</span>
+          <span><i class="zyx_video_dot zyx_video_dot--question"></i>思考题</span>
+          <span><i class="zyx_video_dot zyx_video_dot--quiz"></i>自测题</span>
+        </div>
+      </div>
+
+      <div class="zyx_video_panel zyx_innovation_panel">
+        <div class="zyx_video_panel_head"><h2>🚀 视频 AI 创新（知识库做不到）</h2><span class="zyx_video_hint">AI 结果绑定时间与画面</span></div>
+
+        <div class="zyx_innovation_block">
+          <h3>① 自动剪辑 · 圈出最值得剪的 3 段</h3>
+          <div class="zyx_video_url_row">
+            <button id="zyx_innov_highlights" class="zyx_chat_send" type="button">AI 选片段</button>
+            <button id="zyx_innov_export" class="zyx_chat_mode_btn" type="button">导出剪辑视频</button>
+          </div>
+          <p class="zyx_video_hint">导出需先选择本地视频文件；不导出也可只看清单。</p>
+          <div id="zyx_innov_clips" class="zyx_innov_clips"></div>
+        </div>
+
+        <div class="zyx_innovation_block">
+          <h3>② 定位画面 · 知识点在第几秒到第几秒</h3>
+          <div class="zyx_video_url_row">
+            <input id="zyx_innov_locate_input" type="text" placeholder="输入知识点，例如：三次握手为什么不能两次？" maxlength="200">
+            <button id="zyx_innov_locate" class="zyx_chat_mode_btn" type="button">定位</button>
+          </div>
+          <div id="zyx_innov_locate_result" class="zyx_innov_locate_result"></div>
+          <canvas id="zyx_innov_capture" hidden></canvas>
+        </div>
+
+        <div class="zyx_innovation_block">
+          <h3>③ 边看边考 · 暂停时出题，答对才继续</h3>
+          <label class="zyx_innov_check"><input id="zyx_innov_quiz_toggle" type="checkbox"> 开启"答对才继续播放"</label>
+          <div id="zyx_innov_quiz_box" class="zyx_innov_quiz_box zyx_innov_hidden">
+            <p id="zyx_innov_quiz_question" class="zyx_innov_quiz_q"></p>
+            <div id="zyx_innov_quiz_options" class="zyx_innov_quiz_options"></div>
+            <div class="zyx_video_url_row">
+              <button id="zyx_innov_quiz_submit" class="zyx_chat_send" type="button">提交答案</button>
+              <button id="zyx_innov_quiz_skip" class="zyx_chat_mode_btn" type="button">跳过继续</button>
+            </div>
+            <p id="zyx_innov_quiz_feedback" class="zyx_video_hint"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="zyx_video_col zyx_video_right">
+      <div class="zyx_video_panel">
+        <div class="zyx_video_panel_head"><h2>AI 控制面板</h2><span id="zyx_video_status" class="zyx_chat_status">等待字幕</span></div>
+        <div class="zyx_video_actions">
+          <button id="zyx_video_extract" class="zyx_chat_send" type="button">提取时间轴知识点</button>
+          <button id="zyx_video_quiz" class="zyx_chat_mode_btn" type="button">生成自测题</button>
+        </div>
+        <div class="zyx_video_pointask">
+          <p class="zyx_video_hint">定点提问：自动带当前时间前后 30 秒字幕，AI 只基于这段内容作答</p>
+          <input id="zyx_video_question" type="text" placeholder="在视频暂停处输入问题，例如：为什么不能两次握手？" maxlength="300">
+          <div class="zyx_video_url_row">
+            <button id="zyx_video_ask" class="zyx_chat_send" type="button">在此处提问</button>
+            <button id="zyx_video_export" class="zyx_chat_mode_btn" type="button">导出 Markdown 笔记</button>
+          </div>
+        </div>
+        <div class="zyx_video_search">
+          <input id="zyx_video_keyword" type="text" placeholder="字幕检索关键词，如 SYN" maxlength="40">
+          <button id="zyx_video_search_btn" class="zyx_chat_mode_btn" type="button">检索</button>
+        </div>
+      </div>
+
+      <div class="zyx_video_panel zyx_video_result_panel">
+        <div class="zyx_video_tabs" role="tablist">
+          <button class="zyx_video_tab zyx_video_tab--active" data-zyx-tab="knowledge" type="button">知识点</button>
+          <button class="zyx_video_tab" data-zyx-tab="qa" type="button">问答记录</button>
+          <button class="zyx_video_tab" data-zyx-tab="quiz" type="button">自测试卷</button>
+          <button class="zyx_video_tab" data-zyx-tab="search" type="button">字幕检索</button>
+        </div>
+        <div id="zyx_video_result" class="zyx_video_result"></div>
+      </div>
+    </section>
+  </main>
+
+  <section class="zyx_video_subtitles">
+    <div class="zyx_video_panel_head"><h2>完整字幕预览（点击行跳转视频）</h2><span id="zyx_video_cue_count" class="zyx_video_hint">0 条</span></div>
+    <div id="zyx_video_cues" class="zyx_video_cues"></div>
+  </section>
+
+  <script src="js/zyx_main.js"></script>
+  <script src="js/zyx_video.js?v=4"></script>
+</body>
+</html>

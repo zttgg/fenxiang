@@ -1,0 +1,1056 @@
+/*
+姓名：赵雨欣 | 学号：24001011029 | 时间：2026-11-30 | 大模型：deepseek-flash
+
+【文件职责】
+  「AI 迷雾侦探社」页面样式：黑色电影质感的推理游戏界面。
+  所有类名以 zyx_detective_ 开头，颜色变量以 --zyx_det_ 开头，避免影响其他页面。
+*/
+
+:root {
+  --zyx_det_bg: #080b12;
+  --zyx_det_panel: #101622;
+  --zyx_det_panel_2: #0c111b;
+  --zyx_det_line: rgba(196, 164, 106, 0.22);
+  --zyx_det_line_soft: rgba(148, 163, 184, 0.16);
+  --zyx_det_gold: #d6ad68;
+  --zyx_det_gold_soft: #f1d6a6;
+  --zyx_det_text: #ece7dc;
+  --zyx_det_muted: #9aa3b2;
+  --zyx_det_red: #e05f5f;
+  --zyx_det_green: #57c99b;
+  --zyx_det_blue: #7f9cf5;
+}
+
+/* 只在本页覆盖共享的深蓝背景，换成黑金电影质感 */
+body {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(214, 173, 104, 0.10), transparent 38%),
+    radial-gradient(circle at 86% 78%, rgba(120, 70, 40, 0.14), transparent 45%),
+    var(--zyx_det_bg);
+}
+
+.zyx_detective_layout {
+  position: relative;
+  z-index: 1;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 96px 28px 56px;
+}
+
+.zyx_detective_hidden {
+  display: none !important;
+}
+
+.zyx_detective_kicker {
+  display: inline-block;
+  color: var(--zyx_det_gold);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+/* ============ 开始页 ============ */
+.zyx_detective_start {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.zyx_detective_hero {
+  margin: 18px 0 14px;
+  font-family: "Songti SC", "SimSun", Georgia, serif;
+  font-size: clamp(42px, 7vw, 76px);
+  line-height: 1.05;
+  letter-spacing: 4px;
+  background: linear-gradient(105deg, #fffdf6 12%, var(--zyx_det_gold) 58%, #8f6b33 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 42px rgba(214, 173, 104, 0.12);
+}
+
+.zyx_detective_lead {
+  max-width: 760px;
+  margin-bottom: 34px;
+  color: var(--zyx_det_muted);
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.zyx_detective_start_grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.zyx_detective_start_card {
+  position: relative;
+  padding: 28px;
+  border: 1px solid var(--zyx_det_line_soft);
+  border-radius: 18px;
+  background:
+    linear-gradient(145deg, rgba(214, 173, 104, 0.06), transparent 45%),
+    var(--zyx_det_panel);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+.zyx_detective_start_card--case {
+  border-color: var(--zyx_det_line);
+  background:
+    radial-gradient(circle at 85% 10%, rgba(214, 173, 104, 0.16), transparent 42%),
+    linear-gradient(145deg, rgba(214, 173, 104, 0.08), transparent 50%),
+    var(--zyx_det_panel);
+}
+
+.zyx_detective_start_card h2 {
+  margin: 12px 0 10px;
+  font-family: "Songti SC", "SimSun", Georgia, serif;
+  font-size: 26px;
+  letter-spacing: 1px;
+}
+
+.zyx_detective_start_card p {
+  color: var(--zyx_det_muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.zyx_detective_meta_list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin: 20px 0 24px;
+  padding: 0;
+  list-style: none;
+  color: var(--zyx_det_muted);
+  font-size: 13px;
+}
+
+.zyx_detective_meta_list strong {
+  color: var(--zyx_det_gold_soft);
+}
+
+.zyx_detective_start_card label {
+  display: block;
+  margin: 18px 0 8px;
+  color: var(--zyx_det_muted);
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.zyx_detective_start_card input,
+.zyx_detective_start_card select,
+.zyx_detective_select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--zyx_det_line_soft);
+  border-radius: 10px;
+  outline: none;
+  background: var(--zyx_det_panel_2);
+  color: var(--zyx_det_text);
+  font-size: 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.zyx_detective_start_card input:focus,
+.zyx_detective_start_card select:focus,
+.zyx_detective_select:focus {
+  border-color: var(--zyx_det_gold);
+  box-shadow: 0 0 0 3px rgba(214, 173, 104, 0.14);
+}
+
+.zyx_detective_start_card select option,
+.zyx_detective_select option {
+  background: #0c111b;
+  color: var(--zyx_det_text);
+}
+
+.zyx_detective_start .zyx_detective_start_card .zyx_detective_btn {
+  margin-top: 20px;
+}
+
+.zyx_detective_concept {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.zyx_detective_concept > div {
+  padding: 18px 20px;
+  border: 1px solid var(--zyx_det_line_soft);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.zyx_detective_concept p {
+  margin-top: 8px;
+  color: var(--zyx_det_muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.zyx_detective_status_row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.zyx_detective_tip {
+  min-height: 20px;
+  margin-top: 10px;
+  color: var(--zyx_det_muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* ============ 按钮 ============ */
+.zyx_detective_btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border: 1px solid var(--zyx_det_line);
+  border-radius: 999px;
+  background: rgba(214, 173, 104, 0.08);
+  color: var(--zyx_det_gold_soft);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.zyx_detective_btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--zyx_det_gold);
+  background: rgba(214, 173, 104, 0.16);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+}
+
+.zyx_detective_btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.zyx_detective_btn--primary {
+  border-color: transparent;
+  background: linear-gradient(105deg, var(--zyx_det_gold), #b8874a);
+  color: #171008;
+}
+
+.zyx_detective_btn--primary:hover {
+  background: linear-gradient(105deg, var(--zyx_det_gold_soft), var(--zyx_det_gold));
+}
+
+.zyx_detective_btn--danger {
+  border-color: rgba(224, 95, 95, 0.48);
+  background: rgba(224, 95, 95, 0.12);
+  color: #ffb4b4;
+}
+
+.zyx_detective_btn--danger:hover {
+  border-color: var(--zyx_det_red);
+  background: rgba(224, 95, 95, 0.22);
+}
+
+.zyx_detective_btn--ghost {
+  background: transparent;
+  color: var(--zyx_det_muted);
+}
+
+.zyx_detective_linkbtn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--zyx_det_gold);
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ============ 游戏页顶栏 ============ */
+.zyx_detective_game {
+  animation: zyx_det_fade 0.35s ease;
+}
+
+@keyframes zyx_det_fade {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.zyx_detective_casebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 22px 24px;
+  border: 1px solid var(--zyx_det_line);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 90% 0%, rgba(214, 173, 104, 0.18), transparent 42%),
+    linear-gradient(120deg, #141b29, #0d121c);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+}
+
+.zyx_detective_casebar h1 {
+  margin: 8px 0 4px;
+  font-family: "Songti SC", "SimSun", Georgia, serif;
+  font-size: clamp(26px, 4vw, 40px);
+  letter-spacing: 2px;
+  color: #fff9ee;
+}
+
+.zyx_detective_casebar_sub {
+  color: var(--zyx_det_muted);
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.zyx_detective_casebar_stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  color: var(--zyx_det_muted);
+  font-size: 12px;
+}
+
+.zyx_detective_casebar_stats strong {
+  color: var(--zyx_det_gold_soft);
+  font-size: 15px;
+  margin-left: 4px;
+}
+
+.zyx_detective_casebar_actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.zyx_detective_notice {
+  margin: 14px 0 0;
+  padding: 10px 16px;
+  border: 1px solid rgba(127, 156, 245, 0.28);
+  border-radius: 10px;
+  background: rgba(127, 156, 245, 0.08);
+  color: #b9c8ff;
+  font-size: 12px;
+}
+
+/* ============ 三栏布局 ============ */
+.zyx_detective_grid {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.82fr) minmax(420px, 1.5fr) minmax(250px, 0.78fr);
+  gap: 18px;
+  margin-top: 18px;
+  align-items: start;
+}
+
+.zyx_detective_col {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.zyx_detective_panel {
+  padding: 20px;
+  border: 1px solid var(--zyx_det_line_soft);
+  border-radius: 16px;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.025), transparent 40%),
+    var(--zyx_det_panel);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.26);
+}
+
+.zyx_detective_panel_head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.zyx_detective_panel_title {
+  margin: 0 0 14px;
+  color: var(--zyx_det_gold_soft);
+  font-family: "Songti SC", "SimSun", Georgia, serif;
+  font-size: 18px;
+  letter-spacing: 1px;
+}
+
+.zyx_detective_panel_head .zyx_detective_panel_title {
+  margin-bottom: 14px;
+}
+
+.zyx_detective_panel_hint {
+  color: var(--zyx_det_muted);
+  font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+/* ============ 案件档案 ============ */
+.zyx_detective_dossier {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.zyx_detective_dossier div {
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--zyx_det_line_soft);
+}
+
+.zyx_detective_dossier dt {
+  color: var(--zyx_det_gold);
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.zyx_detective_dossier dd {
+  color: var(--zyx_det_text);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.zyx_detective_intro,
+.zyx_detective_found {
+  color: var(--zyx_det_muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.zyx_detective_found {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--zyx_det_line_soft);
+}
+
+/* ============ 搜查地点 ============ */
+.zyx_detective_locations {
+  display: grid;
+  gap: 8px;
+}
+
+.zyx_detective_location {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--zyx_det_line_soft);
+  border-radius: 10px;
+  background: var(--zyx_det_panel_2);
+  color: var(--zyx_det_text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+}
+
+.zyx_detective_location:hover {
+  border-color: var(--zyx_det_gold);
+  background: rgba(214, 173, 104, 0.07);
+  transform: translateX(2px);
+}
+
+.zyx_detective_location > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.zyx_detective_location strong {
+  display: block;
+  font-size: 13px;
+}
+
+.zyx_detective_location small {
+  display: block;
+  margin-top: 3px;
+  color: var(--zyx_det_muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.zyx_detective_location_state {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(87, 201, 155, 0.12);
+  color: var(--zyx_det_green);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.zyx_detective_location:not(.zyx_detective_location--searched) .zyx_detective_location_state {
+  background: rgba(214, 173, 104, 0.1);
+  color: var(--zyx_det_gold);
+}
+
+.zyx_detective_search_result {
+  min-height: 42px;
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-left: 2px solid var(--zyx_det_gold);
+  border-radius: 0 8px 8px 0;
+  background: rgba(214, 173, 104, 0.06);
+  color: var(--zyx_det_muted);
+  font-size: 12px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+}
+
+/* ============ 线索板 ============ */
+.zyx_detective_clues {
+  display: grid;
+  gap: 10px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.zyx_detective_empty {
+  color: var(--zyx_det_muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.zyx_detective_clue {
+  padding: 12px 14px;
+  border: 1px solid var(--zyx_det_line_soft);
+  border-left: 3px solid var(--zyx_det_gold);
+  border-radius: 8px;
+  background: var(--zyx_det_panel_2);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+}
+
+.zyx_detective_clue:hover {
+  border-color: var(--zyx_det_gold);
+  background: rgba(214, 173, 104, 0.07);
+  transform: translateY(-1px);
+}
+
+.zyx_detective_clue--active {
+  border-color: var(--zyx_det_gold);
+  border-left-color: var(--zyx_det_gold_soft);
+  background: rgba(214, 173, 104, 0.14);
+  box-shadow: 0 0 0 1px rgba(214, 173, 104, 0.3);
+}
+
+.zyx_detective_clue h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  color: var(--zyx_det_gold_soft);
+  font-size: 13px;
+}
+
+.zyx_detective_clue h3 span {
+  color: var(--zyx_det_muted);
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.zyx_detective_clue p {
+  color: var(--zyx_det_muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* ============ 嫌疑人 ============ */
+.zyx_detective_suspects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.zyx_detective_suspect {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 12px 7px 7px;
+  border: 1px solid var(--zyx_det_line_soft);
+  border-radius: 999px;
+  background: var(--zyx_det_panel_2);
+  color: var(--zyx_det_muted);
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+
+.zyx_detective_suspect:hover {
+  border-color: var(--zyx_det_gold);
+  color: var(--zyx_det_text);
+}
+
+.zyx_detective_suspect--active {
+  border-color: var(--zyx_det_gold);
+  background: rgba(214, 173, 104, 0.14);
+  color: var(--zyx_det_gold_soft);
+}
+
+.zyx_detective_avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3d3424, #1d2433);
+  color: var(--zyx_det_gold_soft);
+  font-family: "Songti SC", "SimSun", serif;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.zyx_detective_profile {
+  margin-bottom: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--zyx_det_line_soft);
+  border-radius: 10px;
+  background: linear-gradient(120deg, rgba(214, 173, 104, 0.06), transparent 55%), var(--zyx_det_panel_2);
+}
+
+.zyx_detective_profile_head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+}
+
+.zyx_detective_profile_head strong {
+  color: var(--zyx_det_gold_soft);
+  font-family: "Songti SC", "SimSun", serif;
+  font-size: 18px;
+}
+
+.zyx_detective_profile_head span {
+  color: var(--zyx_det_muted);
+  font-size: 11px;
+}
+
+.zyx_detective_profile p {
+  color: var(--zyx_det_muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.zyx_detective_profile p + p {
+  margin-top: 5px;
+}
+
+.zyx_detective_profile b {
+  color: var(--zyx_det_text);
+  font-weight: 600;
+}
+
+/* ============ 聊天 ============ */
+.zyx_detective_chat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 360px;
+  overflow-y: auto;
+  padding: 16px;
+  border: 1px solid var(--zyx_det_line_soft);
+  border-radius: 12px;
+  background:
+    linear-gradient(180deg, rgba(214, 173, 104, 0.03), transparent 20%),
+    #0a0f18;
+}
+
+.zyx_detective_bubble {
+  max-width: 86%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  word-break: break-word;
+  animation: zyx_det_bubble 0.2s ease;
+}
+
+@keyframes zyx_det_bubble {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.zyx_detective_bubble--user {
+  align-self: flex-end;
+  border-bottom-right-radius: 3px;
+  background: linear-gradient(105deg, #d6ad68, #b98a4d);
+  color: #1a1208;
+}
+
+.zyx_detective_bubble--ai {
+  align-self: flex-start;
+  border: 1px solid var(--zyx_det_line_soft);
+  border-bottom-left-radius: 3px;
+  background: #151d2b;
+  color: var(--zyx_det_text);
+}
+
+.zyx_detective_bubble--typing {
+  color: var(--zyx_det_muted);
+  font-style: italic;
+}
+
+.zyx_detective_chat_placeholder {
+  margin: auto;
+  max-width: 320px;
+  color: var(--zyx_det_muted);
+  font-size: 12px;
+  line-height: 1.9;
+  text-align: center;
+}
+
+.zyx_detective_evidence_bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border: 1px solid rgba(214, 173, 104, 0.34);
+  border-radius: 8px;
+  background: rgba(214, 173, 104, 0.08);
+  color: var(--zyx_det_muted);
+  font-size: 12px;
+}
+
+.zyx_detective_evidence_bar strong {
+  color: var(--zyx_det_gold_soft);
+}
+
+.zyx_detective_form {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.zyx_detective_form input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--zyx_det_line_soft);
+  border-radius: 999px;
+  outline: none;
+  background: var(--zyx_det_panel_2);
+  color: var(--zyx_det_text);
+  font-size: 13px;
+}
+
+.zyx_detective_form input:focus {
+  border-color: var(--zyx_det_gold);
+  box-shadow: 0 0 0 3px rgba(214, 173, 104, 0.12);
+}
+
+.zyx_detective_form input::placeholder {
+  color: #6f7889;
+}
+
+/* ============ 右栏 ============ */
+.zyx_detective_side_text {
+  margin-bottom: 12px;
+  color: var(--zyx_det_muted);
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.zyx_detective_hint_out {
+  min-height: 54px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-left: 2px solid var(--zyx_det_blue);
+  border-radius: 0 8px 8px 0;
+  background: rgba(127, 156, 245, 0.07);
+  color: #b9c8ff;
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.zyx_detective_accuse_panel {
+  border-color: rgba(224, 95, 95, 0.2);
+  background:
+    radial-gradient(circle at 90% 0%, rgba(224, 95, 95, 0.12), transparent 45%),
+    var(--zyx_det_panel);
+}
+
+.zyx_detective_accuse_panel .zyx_detective_btn {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.zyx_detective_rules {
+  display: grid;
+  gap: 8px;
+  padding-left: 18px;
+  color: var(--zyx_det_muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.zyx_detective_rules li::marker {
+  color: var(--zyx_det_gold);
+}
+
+/* ============ 遮罩与结案弹窗 ============ */
+.zyx_detective_overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(3, 5, 10, 0.82);
+  backdrop-filter: blur(8px);
+  animation: zyx_det_fade 0.25s ease;
+}
+
+.zyx_detective_loading_card {
+  width: min(420px, 100%);
+  padding: 34px;
+  border: 1px solid var(--zyx_det_line);
+  border-radius: 18px;
+  background: var(--zyx_det_panel);
+  text-align: center;
+}
+
+.zyx_detective_loading_card h2 {
+  margin: 18px 0 8px;
+  color: var(--zyx_det_gold_soft);
+  font-family: "Songti SC", "SimSun", serif;
+  font-size: 22px;
+}
+
+.zyx_detective_loading_card p {
+  color: var(--zyx_det_muted);
+  font-size: 12px;
+}
+
+.zyx_detective_loading_ring {
+  display: inline-block;
+  width: 42px;
+  height: 42px;
+  border: 3px solid rgba(214, 173, 104, 0.2);
+  border-top-color: var(--zyx_det_gold);
+  border-radius: 50%;
+  animation: zyx_det_spin 0.9s linear infinite;
+}
+
+@keyframes zyx_det_spin {
+  to { transform: rotate(360deg); }
+}
+
+.zyx_detective_result_card {
+  width: min(760px, 100%);
+  max-height: 88vh;
+  overflow-y: auto;
+  border: 1px solid var(--zyx_det_line);
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 80% 0%, rgba(214, 173, 104, 0.16), transparent 45%),
+    var(--zyx_det_panel);
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6);
+}
+
+.zyx_detective_result_head {
+  padding: 28px 30px 20px;
+  border-bottom: 1px solid var(--zyx_det_line_soft);
+}
+
+.zyx_detective_result_head h2 {
+  margin: 8px 0 14px;
+  font-family: "Songti SC", "SimSun", Georgia, serif;
+  font-size: clamp(28px, 5vw, 40px);
+  letter-spacing: 2px;
+  color: #fff9ee;
+}
+
+.zyx_detective_rank_row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--zyx_det_muted);
+  font-size: 13px;
+}
+
+.zyx_detective_rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--zyx_det_gold);
+  border-radius: 50%;
+  background: rgba(214, 173, 104, 0.1);
+  color: var(--zyx_det_gold_soft);
+  font-family: Georgia, serif;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.zyx_detective_rank_row strong {
+  color: var(--zyx_det_gold_soft);
+  font-size: 22px;
+}
+
+.zyx_detective_result_body {
+  padding: 22px 30px;
+}
+
+.zyx_detective_result_body > p {
+  margin-bottom: 10px;
+  color: var(--zyx_det_muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.zyx_detective_result_body > p strong {
+  color: var(--zyx_det_gold_soft);
+}
+
+.zyx_detective_key_clues {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.zyx_detective_key_clue {
+  padding: 10px 12px;
+  border-left: 2px solid var(--zyx_det_gold);
+  border-radius: 0 8px 8px 0;
+  background: rgba(214, 173, 104, 0.06);
+  color: var(--zyx_det_muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.zyx_detective_key_clue strong {
+  color: var(--zyx_det_gold_soft);
+}
+
+.zyx_detective_report {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--zyx_det_line_soft);
+  border-radius: 10px;
+  background: #0a0f18;
+  color: var(--zyx_det_text);
+  font-family: "Songti SC", "SimSun", Georgia, serif;
+  font-size: 14px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+}
+
+.zyx_detective_report::before {
+  content: "「";
+  color: var(--zyx_det_gold);
+}
+
+.zyx_detective_report::after {
+  content: "」";
+  color: var(--zyx_det_gold);
+}
+
+.zyx_detective_result_actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 0 30px 26px;
+}
+
+/* ============ 响应式 ============ */
+@media (max-width: 1180px) {
+  .zyx_detective_grid {
+    grid-template-columns: minmax(240px, 0.8fr) minmax(380px, 1.3fr);
+  }
+
+  .zyx_detective_col:last-child {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+
+@media (max-width: 860px) {
+  .zyx_detective_layout {
+    padding-top: 84px;
+  }
+
+  .zyx_detective_start_grid {
+    grid-template-columns: 1fr;
+  }
+
+  .zyx_detective_concept {
+    grid-template-columns: 1fr;
+  }
+
+  .zyx_detective_grid {
+    grid-template-columns: 1fr;
+  }
+
+  .zyx_detective_col:last-child {
+    grid-column: auto;
+    display: flex;
+  }
+
+  .zyx_detective_casebar {
+    align-items: flex-start;
+  }
+
+  .zyx_detective_chat {
+    height: 320px;
+  }
+}
+
+@media (max-width: 560px) {
+  .zyx_detective_layout {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .zyx_detective_panel {
+    padding: 16px;
+  }
+
+  .zyx_detective_form {
+    flex-direction: column;
+  }
+
+  .zyx_detective_form .zyx_detective_btn {
+    width: 100%;
+  }
+
+  .zyx_detective_result_head,
+  .zyx_detective_result_body {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .zyx_detective_result_actions {
+    padding: 0 18px 20px;
+    flex-direction: column;
+  }
+
+  .zyx_detective_result_actions .zyx_detective_btn {
+    width: 100%;
+  }
+}

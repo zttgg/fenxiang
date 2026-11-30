@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 | 时间：2026-11-30 | 大模型：DeepSeek-V4.1-Flash
+
+【页面说明】
+  「AI 生成式界面工坊 · 跟做手册」：照着一步步复刻"一句话生成可交互页面"。
+  按课堂示例页顺序组织：0 架构 → 1 领 Key → 2 最小闭环 → 3 加创新
+  → 4 换平台 → 5 排错 → 6 验收与任务 → 7 发布与演示。
+  本页纯静态，不调用后端；成品页是 genui.html。
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI 生成式界面工坊跟做手册：从架构、领 Key、最小闭环、四项创新、换平台到排错验收，一步步复刻一句话生成可交互页面的 Generative UI 应用">
+  <title>AI 生成式界面工坊 · 跟做手册 | 赵雨欣</title>
+  <link rel="stylesheet" href="css/zyx_style.css">
+  <link rel="stylesheet" href="css/zyx_detective_guide.css?v=2">
+  <link rel="icon" href="data:,">
+</head>
+<body data-zyx-guide-key="zyx_genui_guide_v1">
+  <div id="zyx_guide_progress" class="zyx_guide_progress" aria-hidden="true"></div>
+
+  <header class="zyx_topbar zyx_guide_topbar">
+    <div class="zyx_topbar_inner">
+      <a class="zyx_topbar_brand" href="index.html"><span class="zyx_topbar_dot"></span>GENERATIVE UI / 跟做手册</a>
+      <nav class="zyx_topbar_nav" aria-label="站内导航">
+        <a href="index.html">首页</a>
+        <a href="genui.html">成品 Demo</a>
+        <a href="genui-guide.html" class="zyx_topbar_active">跟做手册</a>
+        <a href="test.html">接口测试</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="zyx_guide_layout">
+    <!-- ==================== 左侧目录 ==================== -->
+    <aside class="zyx_guide_toc" aria-label="跟做目录">
+      <h2 class="zyx_guide_toc_title">跟做目录</h2>
+      <ol>
+        <li><a href="#zyx_guide_sec_00"><span>00</span>先看懂全局</a></li>
+        <li><a href="#zyx_guide_sec_01"><span>01</span>领一把免费 Key</a></li>
+        <li><a href="#zyx_guide_sec_02"><span>02</span>最小可跑闭环</a></li>
+        <li><a href="#zyx_guide_sec_03"><span>03</span>加四项创新</a></li>
+        <li><a href="#zyx_guide_sec_04"><span>04</span>换平台只改三行</a></li>
+        <li><a href="#zyx_guide_sec_05"><span>05</span>报错速查表</a></li>
+        <li><a href="#zyx_guide_sec_06"><span>06</span>验收清单与任务</a></li>
+        <li><a href="#zyx_guide_sec_07"><span>07</span>发布与演示</a></li>
+      </ol>
+      <p class="zyx_guide_toc_note">按 00 → 07 的顺序做；每节末尾绿色框是验证标准。代码块右上角可以一键复制。</p>
+    </aside>
+
+    <!-- ==================== 右侧正文 ==================== -->
+    <main class="zyx_guide_content">
+      <!-- 顶部 -->
+      <section class="zyx_guide_hero">
+        <span class="zyx_guide_kicker">GROUP SHARE · FOLLOW ALONG</span>
+        <h1>AI 生成式界面工坊 · 跟做手册</h1>
+        <p class="zyx_guide_hero_lead">
+          照着这份手册，从 0 到 1 复刻一个「生成式界面（Generative UI）」应用：
+          你说一句中文需求，模型不返回聊天文字，而是返回一份<strong>界面协议 JSON</strong>，
+          前端当场把它渲染成真实页面——表单能填、图表能画、数据能导出、还能下载成独立 HTML。
+          顺序和课堂示例页一致：先看懂架构，再领 Key，先做最小闭环，最后加创新。
+        </p>
+        <div class="zyx_guide_hero_meta">
+          <span>预计 60–90 分钟</span>
+          <span>难度 ★★☆</span>
+          <span>原生 HTML / CSS / JS</span>
+          <span>Express + 七牛 Qwen</span>
+          <span>端口按学号后三位改</span>
+        </div>
+        <div class="zyx_guide_hero_actions">
+          <a class="zyx_guide_btn zyx_guide_btn--primary" href="genui.html">打开成品页 →</a>
+          <button class="zyx_guide_btn zyx_guide_btn--ghost" type="button" data-zyx-guide-copy-target="#zyx_guide_master_prompt">复制整段提示词</button>
+          <button class="zyx_guide_btn zyx_guide_btn--ghost" type="button" data-zyx-guide-print>打印 / 导出 PDF</button>
+        </div>
+        <p class="zyx_guide_hero_order">跟做顺序：00 架构 → 01 领 Key → 02 最小闭环 → 03 加创新 → 04 换平台 → 05 排错 → 06 验收 → 07 发布</p>
+      </section>
+
+      <!-- 00 -->
+      <article class="zyx_guide_section" id="zyx_guide_sec_00">
+        <div class="zyx_guide_section_head">
+          <span class="zyx_guide_step_no">00</span>
+          <div>
+            <h2>先看懂全局：模型输出的是"界面"，不是"文字"</h2>
+            <p class="zyx_guide_section_sub">动手前必须明白：为什么我们让模型吐 JSON 而不是吐 HTML。</p>
+          </div>
+        </div>
+
+        <div class="zyx_guide_flow" aria-label="请求流程">
+          <span>你的网页<small>genui.html</small></span>
+          <i>→</i>
+          <span>你的后端<small>/api/genui/generate</small></span>
+          <i>→</i>
+          <span>七牛 Qwen<small>qwen3.8-flash-next</small></span>
+          <i>→</i>
+          <span>界面协议 JSON<small>前端渲染成 DOM</small></span>
+        </div>
+
+        <p>
+          课上的客服、知识库、语音、图片识别，本质都是<strong>"模型说人话"</strong>：
+          用户拿到一段文字。这个项目换了个位置——模型不负责说话，
+          而是产出一份<strong>结构化界面描述</strong>，由前端解释执行。
+          一句话：<strong>模型写"页面说明书"，前端按说明书搭页面。</strong>
+        </p>
+
+        <div class="zyx_guide_table_wrap">
+          <table class="zyx_guide_table">
+            <thead>
+              <tr><th>对比项</th><th>普通 AI 对话应用</th><th>本项目（生成式界面）</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>模型输出</td><td>自然语言文本</td><td>界面协议 JSON（8 种区块）</td></tr>
+              <tr><td>用户拿到</td><td>一段话，读完就结束</td><td>一个能点、能填、能提交的页面</td></tr>
+              <tr><td>前端职责</td><td>把文本塞进气泡</td><td>按协议创建 DOM、绑定事件</td></tr>
+              <tr><td>可复用性</td><td>不可复用</td><td>可导出成独立 HTML 文件</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="zyx_guide_callout zyx_guide_callout--why">
+          <strong>为什么让模型返回 JSON，而不是直接返回一段 HTML</strong>
+          直接把模型吐出的 HTML 塞进 <code>innerHTML</code>，等于让它往你的页面里写代码：
+          一个手滑的 <code>&lt;script&gt;</code> 就能执行任意脚本。改成"JSON 协议 + 前端白名单渲染"后，
+          模型只能描述"这里有个表单、有个柱状图"，真正的 DOM 由我们创建，
+          非法区块直接丢弃——既安全，又能做校验和长度截断。
+        </div>
+
+        <div class="zyx_guide_callout zyx_guide_callout--warn">
+          <strong>三条红线</strong>
+          Key 不写进 AGENTS.md；<code>.env</code> 必须在 <code>.gitignore</code> 里；
+          不截图发到班级群。发给同学看时一律打码成 <code>sk-****</code>。
+        </div>
+
+        <h3>这个项目的新意</h3>
+        <ul>
+          <li><strong>生成的是界面，不是文案</strong>：模型输出 8 种区块的组合，前端渲染成真实 DOM。</li>
+          <li><strong>生成的表单可以用</strong>：输入框能打字、能提交，提交后输出结构化 JSON 数据。</li>
+          <li><strong>支持二次修改</strong>：把上一版协议一起回传，模型做增量修改，而不是从零重写。</li>
+          <li><strong>一键导出独立 HTML</strong>：预览用哪套 CSS，导出就用哪套常量，保证"所见即所得"。</li>
+          <li><strong>后端白名单兜底</strong>：超量、超长、非法类型的区块全部在服务端被截断或丢弃。</li>
+        </ul>
+
+        <h3>页面结构示意（非截图）</h3>
+        <div class="zyx_guide_wireframe" aria-label="页面结构示意">
+          <div>
+            <strong>左栏 · 需求</strong>
+            需求输入 · 快捷模板 · 风格切换 · 二次修改 · 协议 JSON
+            <small>点模板直接填入需求</small>
+          </div>
+          <div>
+            <strong>右栏 · 预览</strong>
+            模拟浏览器窗口 · 生成的页面 · 导出 / 复制
+            <small>渲染出来的是真实 DOM</small>
+          </div>
+          <div>
+            <strong>底部 · 数据</strong>
+            表单提交后的 JSON 输出
+            <small>提交一次就能看到结构化数据</small>
+          </div>
+        </div>
+
+        <div class="zyx_guide_callout">
+          <strong>这份手册怎么用</strong>
+          按 00 → 07 的顺序做，每节先看"本节目标"，再照代码做，最后用绿色"验证"框检查。
+          手册给的是关键代码和验收标准；完整实现可以直接对照项目里的
+          <code>zyx_genui_controller.js</code> 与 <code>zyx_genui.js</code>，
+          也可以把下面的整段提示词发给 AI 生成，再按节验证。
+        </div>
+
+        <h3>整段提示词（可选捷径，可直接发给 AI 编程助手）</h3>
+        <p>如果你的 AI 助手支持一次生成多个文件，把下面这段整段发给它；记得先把姓名、学号、端口改成你自己的。</p>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre id="zyx_guide_master_prompt"><code>在当前项目中新增一个「AI 生成式界面工坊（Generative UI）」，要求：
+
+1. 后端 Node.js + Express，接口以 /api 为前缀，端口 8029（按你的学号后三位改），统一响应 { code, msg, data }。
+2. 新增 backend/controllers/zyx_genui_controller.js，提供 POST /api/genui/generate：
+   - 入参：zyx_need（必填，需求描述）、zyx_style（清新/商务/活泼/简约）、zyx_schema（可选，上一版协议，用于二次修改）；
+   - 调七牛 OpenAI 兼容接口 /chat/completions，response_format 用 json_object；
+   - system 提示词规定模型只输出界面协议 JSON，不要 Markdown、不要解释。
+3. 界面协议结构：
+   { zyx_page_title, zyx_page_desc, zyx_blocks:[ { zyx_type, ... } ] }，
+   区块只允许 8 种：hero、stats、cards、form、list、chart、notice、cta；
+   后端做白名单校验：类型非法丢弃、最多 7 个区块、卡片最多 6 个、表单字段最多 8 个、
+   图表标签与数值对齐，字符串按长度截断。
+4. 前端新增 genui.html、css/zyx_genui.css、js/zyx_genui.js：
+   - 左栏：需求输入、快捷模板、风格切换、二次修改框、协议 JSON 展示；
+   - 右栏：模拟浏览器窗口，把协议渲染成真实 DOM；表单可填写，提交后在底部面板输出 JSON；
+   - 工具条：导出独立 HTML（复用同一份生成页面 CSS）、复制协议 JSON。
+5. 生成页面的 CSS 放在 JS 常量里，运行时注入；导出 HTML 时复用同一份，保证预览与导出一致。
+6. 柱状图用纯 CSS 高度 + keyframes 动画，不用 canvas，保证导出后仍然有图。
+7. 所有 CSS 类名、JS 变量/函数以 zyx_ 开头；每个文件头部注释包含姓名、学号、时间、使用的大模型。
+8. 只用手写 HTML/CSS/原生 JS，禁止第三方前端库、框架和 CDN。
+9. 服务器返回的数据和错误信息打印到浏览器控制台。</code></pre>
+        </div>
+      </article>
+
+      <!-- 01 -->
+      <article class="zyx_guide_section" id="zyx_guide_sec_01">
+        <div class="zyx_guide_section_head">
+          <span class="zyx_guide_step_no">01</span>
+          <div>
+            <h2>第一步：领一把免费钥匙</h2>
+            <p class="zyx_guide_section_sub">本手册主讲七牛云 AI 推理；硅基流动、火山方舟同样可用，思路一样。</p>
+          </div>
+        </div>
+
+        <div class="zyx_guide_callout">
+          <strong>本节目标</strong>
+          拿到一个可用的 Key，写进 <code>backend/.env</code>，并用一个最小请求验证它真的能通。
+        </div>
+
+        <div class="zyx_guide_callout zyx_guide_callout--why">
+          <strong>选哪个平台</strong>
+          本项目的成品用七牛云（OpenAI 兼容接口，国内直连不折腾网络）。
+          已经申请过火山方舟或硅基流动的同学不用重复注册，第 04 节会讲怎么换。
+          主流平台都兼容 OpenAI 接口格式，换平台通常只改 <code>baseURL</code>、<code>model</code>、<code>apiKey</code> 三个值。
+        </div>
+
+        <p class="zyx_guide_section_sub">
+          平台入口：
+          <a href="https://portal.qiniu.com/ai-inference/model" target="_blank" rel="noopener">七牛模型广场</a> ·
+          <a href="https://cloud.siliconflow.cn/" target="_blank" rel="noopener">硅基流动</a> ·
+          <a href="https://console.volcengine.com/ark" target="_blank" rel="noopener">火山方舟控制台</a>
+        </p>
+
+        <ol class="zyx_guide_steps">
+          <li>
+            <strong>注册并实名认证</strong>：打开七牛云控制台，完成注册和实名认证；不认证通常拿不到免费额度。
+          </li>
+          <li>
+            <strong>创建 API Key</strong>：在「AI 推理 → API Key」里新建一个，起名如 <code>class</code>，立刻复制。
+            <div class="zyx_guide_callout zyx_guide_callout--warn">
+              <strong>只显示一次</strong>
+              Key 弹窗关掉后通常看不到原文。复制后先粘到 <code>backend/.env</code>，不要发群、不要截图。
+            </div>
+          </li>
+          <li>
+            <strong>确认模型 ID</strong>：本手册用 <code>qwen/qwen3.8-flash-next</code>。
+            七牛的免费模型（如 <code>conatus-free</code>）经常被平台限流甚至下架，
+            课堂演示建议直接用这个稳定型号。
+          </li>
+          <li>
+            <strong>写进 <code>backend/.env</code></strong>：Key 不加引号、不留空格；换 Key 只改这一处，代码一行不动。
+            <div class="zyx_guide_code">
+              <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+              <pre><code>QINIU_API_KEY=你的七牛Key
+QINIU_BASE_URL=https://api.qnaigc.com/v1
+QINIU_MODEL=qwen/qwen3.8-flash-next
+
+# 备用平台（第 04 节换平台时用）
+SILICONFLOW_API_KEY=
+SILICONFLOW_BASE_URL=https://api.siliconflow.cn/v1
+SILICONFLOW_MODEL=deepseek-ai/DeepSeek-V4-Flash
+
+ARK_API_KEY=
+ARK_BASE_URL=https://ark.cn-beijing.volces.com/api/v3
+ARK_EP_ID=doubao-seed-2-1-turbo-260628</code></pre>
+            </div>
+            <div class="zyx_guide_callout zyx_guide_callout--warn">
+              <strong>安全线</strong>
+              <code>.env</code> 必须加入 <code>.gitignore</code>；不要把真实 Key 写进前端、AGENTS.md、接口文档或 Git 提交。
+            </div>
+          </li>
+        </ol>
+
+        <h3>先验一次 Key 通不通</h3>
+        <p>在 <code>backend/</code> 下新建临时文件 <code>check_key.js</code>，让它自己从 <code>.env</code> 读 Key，避免把 Key 拼进命令里。</p>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>// backend/check_key.js（验证完可以删掉）
+require('dotenv').config();
+
+const zyx_base = String(process.env.QINIU_BASE_URL).replace(/\/$/, '');
+fetch(zyx_base + '/chat/completions', {
+  method: 'POST',
+  headers: {
+    Authorization: 'Bearer ' + process.env.QINIU_API_KEY,
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({
+    model: process.env.QINIU_MODEL,
+    messages: [{ role: 'user', content: '你好，请用一句话介绍你自己' }],
+    max_tokens: 64
+  })
+})
+  .then(function (r) { return r.json(); })
+  .then(function (d) {
+    console.log(d.choices[0].message.content);
+  })
+  .catch(function (e) {
+    console.error('请求失败：', e.message);
+  });</code></pre>
+        </div>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>cd backend
+node check_key.js</code></pre>
+        </div>
+
+        <div class="zyx_guide_callout zyx_guide_callout--verify">
+          <strong>验证</strong>
+          终端打印出一句中文回答，说明 Key、BaseURL、模型 ID 都没问题。
+          报 401 先重新复制 Key；报 404 逐个字符核对 <code>QINIU_BASE_URL</code> 与 <code>QINIU_MODEL</code>；
+          报"模型已下架"就去模型广场换一个当前可用的型号。
+        </div>
+      </article>
+
+      <!-- 02 -->
+      <article class="zyx_guide_section" id="zyx_guide_sec_02">
+        <div class="zyx_guide_section_head">
+          <span class="zyx_guide_step_no">02</span>
+          <div>
+            <h2>第二步：先做「需求 → 协议 → 渲染」最小闭环</h2>
+            <p class="zyx_guide_section_sub">先别急着做导出和二次修改；把"生成出一屏能看的东西"跑通。</p>
+          </div>
+        </div>
+
+        <div class="zyx_guide_callout">
+          <strong>本节目标</strong>
+          输入一句需求，后端返回界面协议，前端把标题、卡片、表单渲染出来。
+          这一步做完，项目就已经"能生成"了。
+        </div>
+
+        <div class="zyx_guide_table_wrap">
+          <table class="zyx_guide_table">
+            <thead>
+              <tr><th>五步</th><th>做什么</th><th>做完的标志</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>定协议：8 种区块的字段规范</td><td>纸上能画出 JSON 结构</td></tr>
+              <tr><td>2</td><td>写 system 提示词约束输出</td><td>模型稳定吐 JSON</td></tr>
+              <tr><td>3</td><td>写后端接口 + 白名单校验</td><td>接口返回 <code>code=0</code></td></tr>
+              <tr><td>4</td><td>写前端渲染器</td><td>页面出现在预览区</td></tr>
+              <tr><td>5</td><td>做一屏最小界面</td><td>浏览器里能生成</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>2.1 定协议：只允许这 8 种区块</h3>
+        <p>先定死"词汇表"，模型只能在里面组合。这比让模型自由发挥 HTML 稳定得多。</p>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>{
+  "zyx_page_title": "页面标题",
+  "zyx_page_desc": "一句话说明",
+  "zyx_blocks": [
+    { "zyx_type": "hero", "zyx_badge": "", "zyx_title": "", "zyx_desc": "" },
+    { "zyx_type": "stats", "zyx_title": "", "zyx_items": [{ "zyx_label": "", "zyx_value": "", "zyx_hint": "" }] },
+    { "zyx_type": "cards", "zyx_title": "", "zyx_items": [{ "zyx_title": "", "zyx_desc": "", "zyx_tag": "", "zyx_price": "" }] },
+    { "zyx_type": "form", "zyx_title": "", "zyx_desc": "", "zyx_submit": "提交",
+      "zyx_fields": [{ "zyx_label": "", "zyx_name": "", "zyx_input": "text", "zyx_placeholder": "", "zyx_options": [], "zyx_required": true }] },
+    { "zyx_type": "list", "zyx_title": "", "zyx_items": ["条目"] },
+    { "zyx_type": "chart", "zyx_title": "", "zyx_labels": ["周一"], "zyx_values": [120] },
+    { "zyx_type": "notice", "zyx_title": "", "zyx_desc": "" },
+    { "zyx_type": "cta", "zyx_text": "立即下单", "zyx_desc": "" }
+  ]
+}</code></pre>
+        </div>
+
+        <h3>2.2 system 提示词：把"只输出 JSON"写死</h3>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>const zyx_systemPrompt = [
+  '你是"生成式界面"引擎：把用户的一句中文需求，转换成一个可以直接渲染成网页的界面描述。',
+  '只输出一个 JSON 对象，不要输出 Markdown 代码块、注释或任何解释文字。',
+  'JSON 顶层字段：zyx_page_title、zyx_page_desc、zyx_blocks（最多 7 个区块）。',
+  'zyx_type 只能是：hero、stats、cards、form、list、chart、notice、cta。',
+  'form 的 zyx_input 只能是 text、number、email、tel、date、select、textarea、radio；',
+  'zyx_options 只在 select / radio 时给出；zyx_name 用英文小写加下划线。',
+  '硬性要求：全部简体中文；数字合理；不要编造真实品牌名；',
+  '至少包含一个 form 或 chart 区块，保证页面可交互。'
+].join('\n');</code></pre>
+        </div>
+        <div class="zyx_guide_callout zyx_guide_callout--why">
+          <strong>为什么要在提示词里写死字段名</strong>
+          字段名就是前后端的"接口契约"。提示词里写清楚，模型就不会自由发明
+          <code>type: "buttonGroup"</code> 这种前端不认识的区块；后端再做一层白名单，
+          双保险。这也是本项目的答辩点：<strong>协议先行，模型只是协议的生产者</strong>。
+        </div>
+
+        <h3>2.3 后端接口：调模型 + 解析 + 校验</h3>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>const zyx_upstream = await fetch(zyx_baseUrl + '/chat/completions', {
+  method: 'POST',
+  headers: {
+    Authorization: 'Bearer ' + process.env.QINIU_API_KEY,
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({
+    model: process.env.QINIU_MODEL || 'qwen/qwen3.8-flash-next',
+    messages: [
+      { role: 'system', content: zyx_systemPrompt },
+      { role: 'user', content: '需求：' + zyx_need }
+    ],
+    temperature: 0.5,
+    max_tokens: 2400,
+    response_format: { type: 'json_object' }
+  })
+});
+
+const zyx_data = await zyx_upstream.json();
+const zyx_reply = zyx_data.choices[0].message.content;
+const zyx_json = zyx_parseJson(zyx_reply);</code></pre>
+        </div>
+        <p>模型偶尔会把 JSON 包进 Markdown 代码块，所以解析要容错：</p>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>function zyx_parseJson(zyx_reply) {
+  if (!zyx_reply) return null;
+  try { return JSON.parse(zyx_reply); } catch (e) { /* 继续尝试 */ }
+  const zyx_match = zyx_reply.match(/\{[\s\S]*\}/);
+  if (zyx_match) {
+    try { return JSON.parse(zyx_match[0]); } catch (e) { /* 仍失败 */ }
+  }
+  return null;
+}</code></pre>
+        </div>
+        <p>然后是白名单校验——这一步决定"模型乱写会不会把前端搞崩"：</p>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>const zyx_blockTypes = ['hero', 'stats', 'cards', 'form', 'list', 'chart', 'notice', 'cta'];
+
+function zyx_normalizeBlock(zyx_block) {
+  if (!zyx_block || typeof zyx_block !== 'object') return null;
+  const zyx_type = zyx_text(zyx_block.zyx_type, 12).toLowerCase();
+  if (zyx_blockTypes.indexOf(zyx_type) === -1) return null;   // 非法类型直接丢弃
+
+  if (zyx_type === 'hero') {
+    const zyx_title = zyx_text(zyx_block.zyx_title, 24);
+    if (!zyx_title) return null;
+    return { zyx_type: 'hero', zyx_badge: zyx_text(zyx_block.zyx_badge, 16),
+             zyx_title: zyx_title, zyx_desc: zyx_text(zyx_block.zyx_desc, 80) };
+  }
+  // stats / cards / form / list / chart / notice / cta 同理，各自做数量上限与长度截断
+  return null;
+}</code></pre>
+        </div>
+        <div class="zyx_guide_callout zyx_guide_callout--warn">
+          <strong>课堂保险</strong>
+          校验后如果一个合法区块都不剩，不要回一个空页面给用户；
+          返回 <code>code=1</code> 并附上模型原始输出 <code>zyx_raw_reply</code>，
+          前端提示"换个说法重试"，同时也方便你在控制台排查。
+        </div>
+
+        <h3>2.4 前端渲染器：把协议变成 DOM</h3>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>function zyxRenderSchema(zyxSchema) {
+  zyxPreviewEl.replaceChildren();
+  const zyxPage = zyxEl('div', 'zyx_gp' + zyxStyleClass());
+  const zyxInner = zyxEl('div', 'zyx_gp_inner');
+
+  zyxInner.appendChild(zyxEl('h1', 'zyx_gp_page-title', zyxSchema.zyx_page_title));
+
+  zyxSchema.zyx_blocks.forEach(function (zyxBlock) {
+    let zyxNode = null;
+    if (zyxBlock.zyx_type === 'hero') zyxNode = zyxRenderHero(zyxBlock);
+    else if (zyxBlock.zyx_type === 'cards') zyxNode = zyxRenderCards(zyxBlock);
+    else if (zyxBlock.zyx_type === 'form') zyxNode = zyxRenderForm(zyxBlock);
+    else if (zyxBlock.zyx_type === 'chart') zyxNode = zyxRenderChart(zyxBlock);
+    // ……其余类型同上
+    if (zyxNode) zyxInner.appendChild(zyxNode);
+  });
+
+  zyxPage.appendChild(zyxInner);
+  zyxPreviewEl.appendChild(zyxPage);
+}</code></pre>
+        </div>
+        <div class="zyx_guide_callout zyx_guide_callout--why">
+          <strong>为什么不用 innerHTML 拼字符串</strong>
+          文案全部用 <code>textContent</code> 写入，模型返回的内容永远不会被当成 HTML 执行。
+          用 <code>document.createElement</code> 一个个建节点看着啰嗦，
+          但它把"数据"和"结构"彻底分开，安全且不会因为少一个引号整页崩掉。
+        </div>
+
+        <h3>2.5 一屏最小界面</h3>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>&lt;main class="zyx_gu_layout"&gt;
+  &lt;section class="zyx_gu_panel"&gt;
+    &lt;textarea id="zyx_gu_need"&gt;&lt;/textarea&gt;
+    &lt;button id="zyx_gu_generate"&gt;生成界面&lt;/button&gt;
+    &lt;pre id="zyx_gu_json"&gt;&lt;/pre&gt;
+  &lt;/section&gt;
+  &lt;section class="zyx_gu_panel zyx_gu_panel--preview"&gt;
+    &lt;div id="zyx_gu_preview"&gt;生成的页面出现在这里&lt;/div&gt;
+  &lt;/section&gt;
+&lt;/main&gt;</code></pre>
+        </div>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>.zyx_gu_layout {
+  display: grid;
+  grid-template-columns: 400px 1fr;
+  gap: 22px;
+  align-items: start;
+}
+
+@media (max-width: 1080px) {
+  .zyx_gu_layout { grid-template-columns: 1fr; }
+}</code></pre>
+        </div>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>async function zyxRequestGenerate(zyxNeed) {
+  const zyxResp = await fetch('/api/genui/generate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ zyx_need: zyxNeed, zyx_style: zyxCurrentStyle })
+  });
+  const zyxResult = await zyxResp.json();
+  console.log('[zyx][生成式界面] 后端返回：', zyxResult);
+  if (zyxResult.code !== 0) throw new Error(zyxResult.msg);
+  zyxRenderSchema(zyxResult.data);
+}</code></pre>
+        </div>
+
+        <div class="zyx_guide_callout zyx_guide_callout--verify">
+          <strong>验证</strong>
+          打开 <code>genui.html</code>，点「奶茶店点单」模板，点「生成界面」；
+          右侧出现标题、饮品卡片、表单和柱状图，左侧 JSON 面板显示协议内容。
+          做到这里，最小闭环就通了。
+        </div>
+      </article>
+
+      <!-- 03 -->
+      <article class="zyx_guide_section" id="zyx_guide_sec_03">
+        <div class="zyx_guide_section_head">
+          <span class="zyx_guide_step_no">03</span>
+          <div>
+            <h2>第三步：加四项创新</h2>
+            <p class="zyx_guide_section_sub">最小闭环能生成之后，再加真正拿分的东西。</p>
+          </div>
+        </div>
+
+        <div class="zyx_guide_callout">
+          <strong>本节目标</strong>
+          生成的表单能真的提交、能二次修改、能导出独立 HTML、能换风格。
+        </div>
+
+        <h3>3.1 创新一：生成的表单真的能提交</h3>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>zyxForm.addEventListener('submit', function (zyxEvent) {
+  zyxEvent.preventDefault();
+  const zyxFormData = {};
+  zyxBlock.zyx_fields.forEach(function (zyxField) {
+    if (zyxField.zyx_input === 'radio') {
+      const zyxChecked = zyxForm.querySelector(
+        'input[name="' + zyxField.zyx_name + '"]:checked');
+      zyxFormData[zyxField.zyx_name] = zyxChecked ? zyxChecked.value : '';
+      return;
+    }
+    const zyxInput = zyxForm.querySelector('[name="' + zyxField.zyx_name + '"]');
+    zyxFormData[zyxField.zyx_name] = zyxInput ? zyxInput.value : '';
+  });
+  zyxDataJsonEl.textContent = JSON.stringify(zyxFormData, null, 2);
+  console.log('[zyx][生成式界面] 表单提交数据：', zyxFormData);
+});</code></pre>
+        </div>
+        <p>提交后把结构化的 <code>{ customer_name, quantity, ... }</code> 打到页面底部的数据面板，
+        一眼就能看出"这不是截图，是活的页面"。</p>
+
+        <h3>3.2 创新二：二次修改（把上一版协议带回去）</h3>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>const zyxPayload = { zyx_need: zyxNeed, zyx_style: zyxCurrentStyle };
+if (zyxIsModify &amp;&amp; zyxCurrent) {
+  zyxPayload.zyx_schema = zyxCurrent;   // 上一版协议
+}
+
+// 后端拼进 user 消息
+if (zyx_schema &amp;&amp; typeof zyx_schema === 'object') {
+  zyx_userParts.push('上一版界面描述（JSON）：' + JSON.stringify(zyx_schema));
+  zyx_userParts.push('请在上一版基础上按新需求修改，保留仍然适用的区块，输出完整的新 JSON。');
+}</code></pre>
+        </div>
+        <div class="zyx_guide_callout zyx_guide_callout--why">
+          <strong>为什么要带上一版</strong>
+          模型没有记忆。只发"再加一个会员积分区块"，它会从零重新设计整个页面，
+          原来调好的内容全丢。把上一版协议放进上下文，模型才能做"增量修改"。
+        </div>
+
+        <h3>3.3 创新三：一键导出独立 HTML</h3>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>function zyxExportHtml() {
+  const zyxBodyHtml = zyxPreviewEl.innerHTML;   // 已经渲染好的真实 DOM
+  const zyxHtml = [
+    '&lt;!DOCTYPE html&gt;',
+    '&lt;html lang="zh-CN"&gt;&lt;head&gt;&lt;meta charset="UTF-8"&gt;',
+    '&lt;title&gt;' + zyxEscapeHtml(zyxCurrent.zyx_page_title) + '&lt;/title&gt;',
+    '&lt;style&gt;body{margin:0;background:#f1f5f9;}' + ZYX_PAGE_CSS + '&lt;/style&gt;',
+    '&lt;/head&gt;&lt;body&gt;',
+    zyxBodyHtml,
+    '&lt;/body&gt;&lt;/html&gt;'
+  ].join('\n');
+
+  const zyxBlob = new Blob([zyxHtml], { type: 'text/html;charset=utf-8' });
+  const zyxLink = document.createElement('a');
+  zyxLink.href = URL.createObjectURL(zyxBlob);
+  zyxLink.download = 'zyx-genui-' + Date.now() + '.html';
+  zyxLink.click();
+}</code></pre>
+        </div>
+        <div class="zyx_guide_callout zyx_guide_callout--why">
+          <strong>关键：预览和导出共用同一份 CSS</strong>
+          生成页面的样式只写在 JS 常量 <code>ZYX_PAGE_CSS</code> 里，运行时注入 <code>&lt;style&gt;</code>；
+          导出时把同一个常量拼进导出文件。这样不会出现"预览好看、导出散架"的经典问题。
+        </div>
+
+        <h3>3.4 创新四：四种风格 + 纯 CSS 柱状图</h3>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>.zyx_gp { --zyx-accent: #6366f1; --zyx-accent-soft: #eef2ff; }
+.zyx_gp--biz   { --zyx-accent: #0f766e; --zyx-accent-soft: #ecfdf5; }
+.zyx_gp--fun   { --zyx-accent: #f97316; --zyx-accent-soft: #fff7ed; }
+.zyx_gp--plain { --zyx-accent: #334155; --zyx-accent-soft: #f1f5f9; }
+
+.zyx_gp_bar {
+  height: var(--zyx-h);
+  transform-origin: bottom;
+  animation: zyx_bar_grow .75s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes zyx_bar_grow {
+  from { transform: scaleY(0); opacity: .4; }
+  to   { transform: scaleY(1); opacity: 1; }
+}</code></pre>
+        </div>
+        <p>柱子的高度在渲染时算好写进 <code>--zyx-h</code>：<code>Math.round(value / max * 72) + 4</code>，留出顶部数值和底部标签的空间。</p>
+        <div class="zyx_guide_callout zyx_guide_callout--why">
+          <strong>为什么柱状图不用 canvas</strong>
+          canvas 画出来的像素不会被序列化进 <code>innerHTML</code>，导出 HTML 后图就没了。
+          用 CSS 高度 + keyframes，导出文件一打开柱子照样有动画——这是选择实现方式时就要想清楚的事。
+        </div>
+
+        <div class="zyx_guide_callout zyx_guide_callout--verify">
+          <strong>验证</strong>
+          点「生成界面」后填完表单点提交，底部出现 JSON；
+          在二次修改框输入"标题改成夜猫奶茶，再加一个会员积分区块"点改进，页面按增量变化；
+          点「导出 HTML」，双击下载的文件，页面样式和预览一致；
+          切换四种风格，主色随之变化且内容不丢。
+        </div>
+      </article>
+
+      <!-- 04 -->
+      <article class="zyx_guide_section" id="zyx_guide_sec_04">
+        <div class="zyx_guide_section_head">
+          <span class="zyx_guide_step_no">04</span>
+          <div>
+            <h2>第四步：换平台只改三行</h2>
+            <p class="zyx_guide_section_sub">体会 OpenAI 兼容接口的好处，也注意各平台的差异参数。</p>
+          </div>
+        </div>
+
+        <div class="zyx_guide_callout">
+          <strong>本节目标</strong>
+          把同一个生成器从七牛换到硅基流动或火山方舟，接口路径和前端代码不变。
+        </div>
+
+        <div class="zyx_guide_table_wrap">
+          <table class="zyx_guide_table">
+            <thead>
+              <tr><th>平台</th><th>baseURL</th><th>model 示例</th><th>Key 变量</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>七牛</td><td><code>https://api.qnaigc.com/v1</code></td><td><code>qwen/qwen3.8-flash-next</code></td><td><code>QINIU_API_KEY</code></td></tr>
+              <tr><td>硅基流动</td><td><code>https://api.siliconflow.cn/v1</code></td><td><code>deepseek-ai/DeepSeek-V4-Flash</code></td><td><code>SILICONFLOW_API_KEY</code></td></tr>
+              <tr><td>火山方舟</td><td><code>https://ark.cn-beijing.volces.com/api/v3</code></td><td><code>doubao-seed-2-1-turbo-260628</code></td><td><code>ARK_API_KEY</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>// 之前（七牛）
+baseURL = 'https://api.qnaigc.com/v1';
+model   = 'qwen/qwen3.8-flash-next';
+// apiKey = process.env.QINIU_API_KEY
+
+// 现在（硅基流动）
+baseURL = 'https://api.siliconflow.cn/v1';
+model   = 'deepseek-ai/DeepSeek-V4-Flash';
+// apiKey = process.env.SILICONFLOW_API_KEY</code></pre>
+        </div>
+
+        <div class="zyx_guide_callout zyx_guide_callout--warn">
+          <strong>平台差异提醒</strong>
+          ① <code>response_format: json_object</code> 不是所有模型都支持，且多数平台要求 messages 里出现"json"字样，
+          所以 system 提示词必须写明"输出 JSON"；② 方舟的 seed 系列可加
+          <code>thinking: { type: 'disabled' }</code> 提速，换平台后若有"未知参数"报错就删掉；
+          ③ 七牛的免费模型经常限流或下架，课堂演示优先用付费的稳定型号。
+        </div>
+
+        <p>
+          想做更工程化，可以在控制器里加一个 <code>provider</code> 参数，
+          按 <code>qiniu</code> / <code>siliconflow</code> / <code>ark</code> 读不同的 Key、BaseURL 和 model。
+          前端加一个下拉框，就能现场演示热切换。
+        </p>
+
+        <div class="zyx_guide_callout zyx_guide_callout--verify">
+          <strong>验证</strong>
+          换成硅基流动的 Key 和模型，重启后端；在成品页点一次「生成界面」，
+          能正常返回并渲染，前端代码一行没改。
+        </div>
+      </article>
+
+      <!-- 05 -->
+      <article class="zyx_guide_section" id="zyx_guide_sec_05">
+        <div class="zyx_guide_section_head">
+          <span class="zyx_guide_step_no">05</span>
+          <div>
+            <h2>报错速查表：先看状态码再改代码</h2>
+            <p class="zyx_guide_section_sub">90% 的问题都在这里，含本项目真实踩过的坑。</p>
+          </div>
+        </div>
+
+        <div class="zyx_guide_table_wrap">
+          <table class="zyx_guide_table">
+            <thead>
+              <tr><th>现象</th><th>真正的原因</th><th>怎么解决</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>401</td><td>Key 错了、少写了 Bearer，或复制时带了空格换行</td><td>重新复制 Key；请求头写成 <code>Authorization: Bearer sk-xxx</code></td></tr>
+              <tr><td>模型已下架 / retired</td><td>平台把该型号下线了（本项目踩过 <code>qwen-turbo</code>）</td><td>去模型广场换当前可用型号，改 <code>QINIU_MODEL</code> 后重启</td></tr>
+              <tr><td>免费模型报限流</td><td>免费池被所有人共享（本项目踩过 <code>conatus-free</code>）</td><td>换付费稳定型号，或等几分钟再试</td></tr>
+              <tr><td>429</td><td>请求太频繁</td><td>加几百毫秒延迟，减少连续点击</td></tr>
+              <tr><td><code>must contain the word 'json'</code></td><td>开了 json_object，但 messages 里没有"json"字样</td><td>system 里明确写"输出 JSON 对象"</td></tr>
+              <tr><td>JSON 解析失败</td><td>模型把结果包在 Markdown 代码块里</td><td>正则先剥离 <code>```json</code> 再 <code>JSON.parse</code></td></tr>
+              <tr><td>提示"区块全部不合法"</td><td>模型自创了协议外的 zyx_type</td><td>提示词里把 8 种类型列全；前端不要放宽白名单</td></tr>
+              <tr><td>页面一片空白</td><td>渲染器某分支抛错，或 preview 元素 id 写错</td><td>F12 看 Console 第一条红字；先打印协议再渲染</td></tr>
+              <tr><td>导出的 HTML 没样式</td><td>导出时漏拼 <code>ZYX_PAGE_CSS</code></td><td>导出的 <code>&lt;style&gt;</code> 里必须带上页面 CSS 常量</td></tr>
+              <tr><td>CORS 报错</td><td>前端直接请求了模型接口，或后端没开 cors</td><td>改走自己的后端 <code>/api</code>；后端 <code>app.use(cors())</code></td></tr>
+              <tr><td>端口被占用</td><td>8029 已有进程</td><td><code>netstat -ano | findstr :8029</code> 找 PID，再 <code>taskkill /PID xxx /F</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="zyx_guide_callout zyx_guide_callout--why">
+          <strong>排错顺序</strong>
+          先跑 <code>check_key.js</code> 测 Key → 再用 Node 直接请求自己的后端接口看返回的 JSON →
+          最后看前端渲染。从里往外查，比在页面里瞎改快得多。
+        </div>
+
+        <div class="zyx_guide_callout zyx_guide_callout--warn">
+          <strong>答辩前必查</strong>
+          不要把真实 Key 截图、写进 PPT、提交到 Git；演示前把 <code>.env</code> 里的 Key 遮住。
+        </div>
+      </article>
+
+      <!-- 06 -->
+      <article class="zyx_guide_section" id="zyx_guide_sec_06">
+        <div class="zyx_guide_section_head">
+          <span class="zyx_guide_step_no">06</span>
+          <div>
+            <h2>验收清单与课堂任务</h2>
+            <p class="zyx_guide_section_sub">能跑 + 能讲清，才算完成。</p>
+          </div>
+        </div>
+
+        <h3>验收清单（逐项打勾）</h3>
+        <div class="zyx_guide_checklist">
+          <label><input type="checkbox" data-zyx-guide-check> Key 只出现在 <code>backend/.env</code>，前端源码、AGENTS.md、Git 里都搜不到</label>
+          <label><input type="checkbox" data-zyx-guide-check> 终端跑 <code>check_key.js</code> 能返回中文回答</label>
+          <label><input type="checkbox" data-zyx-guide-check> 后端接口返回 <code>code=0</code>，且 <code>zyx_blocks</code> 至少 3 个区块</label>
+          <label><input type="checkbox" data-zyx-guide-check> 页面能渲染出标题、卡片、表单、柱状图</label>
+          <label><input type="checkbox" data-zyx-guide-check> 生成的表单能打字、能选择、能提交</label>
+          <label><input type="checkbox" data-zyx-guide-check> 提交后底部数据面板输出结构化 JSON</label>
+          <label><input type="checkbox" data-zyx-guide-check> 二次修改能让页面按指令增量变化</label>
+          <label><input type="checkbox" data-zyx-guide-check> 导出 HTML 双击打开，样式与预览一致、图表有动画</label>
+          <label><input type="checkbox" data-zyx-guide-check> 切换四种风格，主色变化且内容不丢</label>
+          <label><input type="checkbox" data-zyx-guide-check> 故意让模型返回一个非法区块，后端能过滤掉而不是整页崩</label>
+        </div>
+        <p id="zyx_guide_check_progress" class="zyx_guide_check_progress">已完成 0/10</p>
+
+        <h3>课堂任务</h3>
+        <div class="zyx_guide_tasks">
+          <div class="zyx_guide_task">
+            <span class="zyx_guide_task_stars">⭐</span>
+            <h3>任务一：扩充协议词汇表</h3>
+            <p><strong>协议设计</strong></p>
+            <p>给协议再加一种区块，例如 <code>tab</code>（标签页）或 <code>timeline</code>（时间轴）：
+              写出字段规范、补上 system 提示词说明、在后端白名单和前端渲染器各加一个分支，
+              然后用一句需求验证它能被生成出来。</p>
+          </div>
+          <div class="zyx_guide_task">
+            <span class="zyx_guide_task_stars">⭐⭐</span>
+            <h3>任务二：让生成结果可保存</h3>
+            <p><strong>数据落地</strong></p>
+            <p>新增一张 MySQL 表保存每次生成的协议（字段：标题、需求、协议 JSON、时间），
+              页面加一个"历史记录"列表，点一条能重新渲染。
+              注意表名与字段命名带 <code>zyx_</code> 前缀，并至少插入 8 条测试数据。</p>
+          </div>
+          <div class="zyx_guide_task">
+            <span class="zyx_guide_task_stars">⭐⭐⭐</span>
+            <h3>任务三：答辩三问</h3>
+            <p><strong>工程思维</strong></p>
+            <ul>
+              <li>为什么让模型输出 JSON 协议，而不是直接输出 HTML？</li>
+              <li>为什么白名单校验必须在后端做，前端做行不行？</li>
+              <li>预览和导出为什么共用同一份 CSS 常量？</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="zyx_guide_callout zyx_guide_callout--why">
+          <strong>答辩三问的参考答法</strong>
+          ① 模型输出的 HTML 若直接塞进页面，等于允许它执行任意脚本；JSON 协议只能"描述结构"，
+          真正的 DOM 由我们创建，可控可校验。
+          ② 前端校验只是体验兜底，View Source 就能绕过；只有后端过滤，才能真正保证进入渲染流程的数据合法。
+          ③ 两份 CSS 必然漂移；共用一份常量，"预览所见即导出所得"，也少维护一套样式。
+        </div>
+      </article>
+
+      <!-- 07 -->
+      <article class="zyx_guide_section" id="zyx_guide_sec_07">
+        <div class="zyx_guide_section_head">
+          <span class="zyx_guide_step_no">07</span>
+          <div>
+            <h2>发布与课堂演示</h2>
+            <p class="zyx_guide_section_sub">最后一步：让别人能打开、能照着做、能看懂你的亮点。</p>
+          </div>
+        </div>
+
+        <h3>发布方式</h3>
+        <ul>
+          <li><strong>课堂本地演示</strong>：<code>cd backend &amp;&amp; npm start</code>，打开
+            <code>http://localhost:8029/genui-guide.html</code>。</li>
+          <li><strong>局域网分享</strong>：同一 Wi-Fi 下，其他同学访问
+            <code>http://你的电脑IP:8029/genui.html</code>；需要放行 8029 端口。</li>
+          <li><strong>部署到 Node 托管平台</strong>：把 <code>backend/</code> 和 <code>frontend/</code> 一起部署，
+            保持 Express 同时托管静态页和 <code>/api</code>，这样前端相对路径 <code>/api</code> 不用改。</li>
+          <li><strong>只发布教程页</strong>：本页是纯静态 HTML，可以直接放到静态托管；但"成品 Demo"链接需要后端在线。</li>
+          <li><strong>导出 PDF</strong>：点右上角"打印 / 导出 PDF"，适合提交作业附件。</li>
+        </ul>
+
+        <div class="zyx_guide_callout zyx_guide_callout--warn">
+          <strong>发布前检查</strong>
+          <code>.env</code> 不在提交里；接口文档没有真实 Key；页面链接都是相对路径；文件名大小写一致。
+        </div>
+
+        <h3>8 分钟演示时间轴</h3>
+        <div class="zyx_guide_table_wrap">
+          <table class="zyx_guide_table">
+            <thead>
+              <tr><th>时间</th><th>做什么</th><th>说什么</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>0:00–0:40</td><td>打开成品页，展示左需求右预览</td><td>"这不是聊天机器人，它直接生成一个页面。"</td></tr>
+              <tr><td>0:40–1:40</td><td>点「奶茶店点单」，点生成</td><td>"模型返回的是界面协议 JSON，不是文字。"</td></tr>
+              <tr><td>1:40–3:00</td><td>滚动看卡片、柱状图、表单</td><td>"八种区块自由组合，后端做白名单。"</td></tr>
+              <tr><td>3:00–4:00</td><td>在生成页面里填表并提交</td><td>"表单是活的，提交出来是结构化 JSON。"</td></tr>
+              <tr><td>4:00–5:00</td><td>输入二次修改指令点改进</td><td>"带上一版协议，模型做增量修改。"</td></tr>
+              <tr><td>5:00–5:40</td><td>切风格，看主色变化</td><td>"四个 CSS 变量控制整套配色。"</td></tr>
+              <tr><td>5:40–6:40</td><td>点导出 HTML，双击打开</td><td>"导出成果不是截图，是能独立运行的网页。"</td></tr>
+              <tr><td>6:40–8:00</td><td>打开本手册，展示排错表和任务</td><td>"其他同学可以照这份手册复刻。"</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="zyx_guide_callout zyx_guide_callout--verify">
+          <strong>最后验收</strong>
+          成品页能完整生成一次并操作表单；跟做手册每一步都能对应到文件；
+          接口文档、数据库文档、提示词记录都已追加；<code>.env</code> 没有进 Git。
+        </div>
+      </article>
+
+      <footer class="zyx_guide_footer">
+        <p>大连东软信息学院 · 赵雨欣（24001011029） · 2026-11-30</p>
+        <p><a href="index.html">返回项目首页</a> · <a href="genui.html">打开成品 Demo</a></p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="js/zyx_detective_guide.js?v=2"></script>
+</body>
+</html>

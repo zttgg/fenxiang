@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 | 时间：2026-11-23 | 大模型：Tencent Hunyuan Hy
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="智享校园生活助手 - LLM 实践操作痕迹展示">
+  <title>LLM 实践痕迹展示 | 赵雨欣</title>
+  <link rel="stylesheet" href="css/zyx_style.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <canvas id="zyx_canvas" aria-hidden="true"></canvas>
+
+  <div class="zyx_page">
+    <header class="zyx_header">
+      <span class="zyx_badge">LLM 实践 / 操作痕迹展示</span>
+      <h1 class="zyx_title zyx_title--small">LLM 实践操作痕迹展示</h1>
+      <p class="zyx_subtitle">模型切换、知识库、图像识别与语音识别的完整操作记录</p>
+    </header>
+
+    <main>
+      <section class="zyx_llm_section">
+        <div class="zyx_section-head">
+          <h2>1. AI 客服切换演示</h2>
+          <p>选择不同提供方后直接对话，后端根据配置读取对应 Key、BaseURL 与模型。</p>
+        </div>
+        <div class="zyx_llm_card">
+          <div class="zyx_llm_toolbar">
+            <label class="zyx_llm_label" for="zyx_llm_provider">模型提供方</label>
+            <select id="zyx_llm_provider" class="zyx_llm_select">
+              <option value="siliconflow">硅基流动</option>
+              <option value="qiniu">七牛</option>
+              <option value="ark">火山方舟</option>
+            </select>
+            <span id="zyx_llm_model" class="zyx_llm_model">模型加载中...</span>
+          </div>
+          <div id="zyx_llm_messages" class="zyx_chat_messages" aria-live="polite">
+            <div class="zyx_chat_message zyx_chat_message--assistant">
+              <div class="zyx_chat_label">AI</div>
+              <div class="zyx_chat_bubble">请选择模型提供方，然后输入问题开始对话。</div>
+            </div>
+          </div>
+          <div id="zyx_llm_status" class="zyx_db_status" role="alert"></div>
+          <form id="zyx_llm_form" class="zyx_chat_form">
+            <input id="zyx_llm_input" class="zyx_chat_input" type="text" placeholder="输入问题，例如：你好" autocomplete="off">
+            <button id="zyx_llm_send" class="zyx_chat_send" type="submit">发送</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="zyx_llm_section">
+        <div class="zyx_section-head">
+          <h2>2. 专属知识库客服（RAG）</h2>
+          <p>上传 TXT / MD / CSV / DOC / DOCX / PPT / PPTX / PDF，后端解析切块入库，提问时检索相关片段交给大模型回答。</p>
+        </div>
+        <div class="zyx_llm_grid">
+          <div class="zyx_llm_card">
+            <h3 class="zyx_llm_h3">知识库文件上传模块</h3>
+            <input id="zyx_kb_file" class="zyx_llm_file" type="file" accept=".txt,.md,.csv,.doc,.docx,.ppt,.pptx,.pdf">
+            <button id="zyx_kb_upload" class="zyx_llm_button" type="button">上传并解析入库</button>
+            <div id="zyx_kb_upload_status" class="zyx_db_status" role="alert"></div>
+            <p class="zyx_kb_hint">示例文件位于 backend/knowledge_files/：中华美食街服务手册.docx、LLM实践FAQ.pptx</p>
+            <div id="zyx_kb_stats" class="zyx_kb_stats"></div>
+            <div id="zyx_kb_files" class="zyx_kb_files"></div>
+          </div>
+          <div class="zyx_llm_card">
+            <h3 class="zyx_llm_h3">知识库问答（专属客服）</h3>
+            <input id="zyx_kb_question" class="zyx_chat_input" type="text" placeholder="例如：营业时间是几点？或 图像识别用什么模型？">
+            <button id="zyx_kb_ask" class="zyx_llm_button" type="button">提问</button>
+            <div id="zyx_kb_answer" class="zyx_llm_result">等待提问...</div>
+            <div id="zyx_kb_sources" class="zyx_kb_sources"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="zyx_llm_section">
+        <div class="zyx_section-head">
+          <h2>3. 图像识别</h2>
+          <p>上传图片后调用视觉模型，返回图片描述与识别出的文字。</p>
+        </div>
+        <div class="zyx_llm_grid">
+          <div class="zyx_llm_card">
+            <h3 class="zyx_llm_h3">选择图片</h3>
+            <input id="zyx_vision_file" class="zyx_llm_file" type="file" accept="image/*">
+            <img id="zyx_vision_preview" class="zyx_vision_preview" alt="图片预览">
+          </div>
+          <div class="zyx_llm_card">
+            <h3 class="zyx_llm_h3">识别结果</h3>
+            <input id="zyx_vision_prompt" class="zyx_chat_input" type="text" value="请描述图片内容并尽量识别图中文字">
+            <button id="zyx_vision_btn" class="zyx_llm_button" type="button">开始识别</button>
+            <div id="zyx_vision_result" class="zyx_llm_result">等待识别...</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="zyx_llm_section">
+        <div class="zyx_section-head">
+          <h2>4. 语音识别</h2>
+          <p>七牛 Qwen-Omni 语音转文字：录音或上传音频，识别结果自动填入客服输入框；另保留浏览器本地识别作为备用。</p>
+        </div>
+        <div class="zyx_llm_card">
+          <div class="zyx_llm_toolbar">
+            <select id="zyx_speech_mic" class="zyx_chat_select" aria-label="选择麦克风">
+              <option value="">默认麦克风</option>
+            </select>
+            <button id="zyx_speech_btn" class="zyx_llm_button" type="button">开始录音</button>
+            <label class="zyx_llm_button zyx_llm_upload_btn" for="zyx_speech_file">上传音频</label>
+            <input id="zyx_speech_file" class="zyx_llm_audio_file" type="file" accept="audio/*">
+            <button id="zyx_speech_local_btn" class="zyx_llm_button" type="button">本地识别备用</button>
+            <span id="zyx_speech_status" class="zyx_llm_model">模型：qwen/qwen3.8-omni-flash</span>
+          </div>
+          <div id="zyx_speech_text" class="zyx_llm_result">等待录音...</div>
+        </div>
+      </section>
+
+      <section class="zyx_llm_section">
+        <div class="zyx_section-head">
+          <h2>5. 操作痕迹</h2>
+          <p>本页会记录模型切换、对话、上传、识别等操作步骤，刷新后仍保留。</p>
+        </div>
+        <div class="zyx_llm_card">
+          <button id="zyx_trace_clear" class="zyx_llm_button" type="button">清空痕迹</button>
+          <ol id="zyx_trace_list" class="zyx_trace_list"></ol>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/zyx_main.js"></script>
+  <script src="js/zyx_llm.js"></script>
+</body>
+</html>

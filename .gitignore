@@ -10,3 +10,12 @@ node_modules/
 npm-debug.log*
 .DS_Store
 ~$*
+
+# 临时目录与本地产物（不参与提交）
+.github-upload-temp/
+.zyx_gh_tmp/
+.trae-html-share-packages/
+.uploads/
+backend/debug_audio/
+backend/tmp/
+*.log

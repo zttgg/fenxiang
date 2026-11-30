@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 | 时间：2026-11-23 | 大模型：Tencent Hunyuan Hy
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="智享校园生活助手 - 商业评论情感分类（JSON 结构化输出）">
+  <title>商业评论情感分类 | 赵雨欣</title>
+  <link rel="stylesheet" href="css/zyx_style.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <canvas id="zyx_canvas" aria-hidden="true"></canvas>
+
+  <header class="zyx_topbar">
+    <div class="zyx_topbar_inner">
+      <a class="zyx_topbar_brand" href="index.html"><span class="zyx_topbar_dot"></span>TECH NEWS</a>
+      <nav class="zyx_topbar_nav" aria-label="站内导航">
+        <a href="index.html">首页</a>
+        <a href="chat.html">AI 聊天</a>
+        <a href="knowledge.html">知识库</a>
+        <a href="service.html">在线客服</a>
+        <a href="review.html" class="zyx_topbar_active">情感分类</a>
+        <a href="vision.html">图谱识别</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="zyx_chat_layout">
+    <section class="zyx_chat_intro">
+      <span class="zyx_badge">SENTIMENT ANALYSIS</span>
+      <h1 class="zyx_chat_title">商业评论情感分类</h1>
+      <p class="zyx_chat_desc">输入一条商业评论，AI 会以 JSON 结构化输出情感倾向、置信度、情感关键词与观点摘要。后端通过 response_format 约束模型直接返回 JSON，前端解析并可视化展示。</p>
+
+      <div class="zyx_chat_status_row">
+        <span id="zyx_senti_status" class="zyx_chat_status">就绪</span>
+        <span class="zyx_chat_service">结构化输出：JSON</span>
+      </div>
+      <p class="zyx_chat_model_line">接口：<span id="zyx_senti_api">POST /api/sentiment</span></p>
+
+      <div class="zyx_chat_quick">
+        <h2>试试这些评论</h2>
+        <button class="zyx_chat_quick_item" type="button" data-zyx-review="这家店的服务态度太差了，等了半个小时菜都没上，再也不来了！">这家店的服务态度太差了，等了半个小时菜都没上，再也不来了！</button>
+        <button class="zyx_chat_quick_item" type="button" data-zyx-review="菜品味道很不错，价格也实惠，下次还会带朋友一起来。">菜品味道很不错，价格也实惠，下次还会带朋友一起来。</button>
+        <button class="zyx_chat_quick_item" type="button" data-zyx-review="环境一般，味道中规中矩，没什么特别惊喜的地方。">环境一般，味道中规中矩，没什么特别惊喜的地方。</button>
+        <button class="zyx_chat_quick_item" type="button" data-zyx-review="快递很快，包装完好，商品和描述一致，非常满意。">快递很快，包装完好，商品和描述一致，非常满意。</button>
+      </div>
+    </section>
+
+    <section class="zyx_chat_window">
+      <div class="zyx_chat_window_head">
+        <h2>评论分析</h2>
+        <p>输入评论后点击分析，AI 返回 JSON 结构化结果</p>
+      </div>
+
+      <div class="zyx_senti_input_wrap">
+        <textarea id="zyx_senti_input" class="zyx_senti_input" placeholder="粘贴一段商业评论，例如：这家店味道很好，但上菜太慢了..." maxlength="500"></textarea>
+        <span id="zyx_senti_count" class="zyx_senti_count">0 / 500</span>
+      </div>
+      <button id="zyx_senti_submit" class="zyx_chat_send zyx_senti_submit" type="button">分析情感 →</button>
+
+      <div id="zyx_senti_result" class="zyx_senti_result">
+        <div class="zyx_senti_placeholder">分析结果将显示在这里</div>
+      </div>
+
+      <details class="zyx_senti_raw_box">
+        <summary>查看原始 JSON 返回</summary>
+        <pre id="zyx_senti_raw" class="zyx_senti_raw"></pre>
+      </details>
+    </section>
+  </main>
+
+  <script src="js/zyx_main.js"></script>
+  <script src="js/zyx_sentiment.js"></script>
+</body>
+</html>

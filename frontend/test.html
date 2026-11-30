@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 | 时间：2026-11-23 | 大模型：Tencent Hunyuan Hy
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="智享校园生活助手 - 接口测试页面（含学号后三位 029）">
+  <title>接口测试页面 | 赵雨欣</title>
+  <link rel="stylesheet" href="css/zyx_style.css">
+</head>
+<body>
+  <canvas id="zyx_canvas" aria-hidden="true"></canvas>
+
+  <div class="zyx_page zyx_page--narrow">
+    <header class="zyx_header">
+      <span class="zyx_badge">接口测试 / 学号后三位 029</span>
+      <h1 class="zyx_title zyx_title--small">接口测试页面</h1>
+      <p class="zyx_subtitle">所有接口 URL 均包含学号后三位 029，可直接查看并测试</p>
+    </header>
+
+    <main>
+      <div class="zyx_test_url">
+        <span>接口根地址</span>
+        <a id="zyx_test_base" href="/api/029/info" target="_blank">/api/029/info</a>
+      </div>
+
+      <section class="zyx_llm_card">
+        <h2 class="zyx_llm_h3">接口信息</h2>
+        <div id="zyx_test_info" class="zyx_test_info">加载中...</div>
+      </section>
+
+      <section class="zyx_llm_card zyx_test_section">
+        <h2 class="zyx_llm_h3">接口测试</h2>
+        <div class="zyx_test_controls">
+          <select id="zyx_test_endpoint" class="zyx_llm_select"></select>
+          <input id="zyx_test_question" class="zyx_chat_input" type="text" placeholder="聊天问题（仅 /api/029/chat 使用）">
+          <button id="zyx_test_run" class="zyx_llm_button" type="button">发送请求</button>
+        </div>
+        <div id="zyx_test_status" class="zyx_db_status" role="alert"></div>
+        <pre id="zyx_test_result" class="zyx_test_result">等待请求...</pre>
+      </section>
+
+      <a class="zyx_db_back" href="index.html">← 返回首页</a>
+    </main>
+  </div>
+
+  <script src="js/zyx_main.js"></script>
+  <script src="js/zyx_test.js"></script>
+</body>
+</html>

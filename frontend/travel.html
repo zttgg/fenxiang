@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 | 时间：2026-11-26 | 大模型：Tencent Hunyuan Hy
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI 旅行规划师 - 输入目的地、天数、预算，生成详细旅行行程">
+  <title>AI 旅行规划师 | 赵雨欣</title>
+  <link rel="stylesheet" href="css/zyx_style.css">
+  <link rel="stylesheet" href="css/zyx_travel.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <canvas id="zyx_canvas" aria-hidden="true"></canvas>
+
+  <header class="zyx_topbar">
+    <div class="zyx_topbar_inner">
+      <a class="zyx_topbar_brand" href="index.html"><span class="zyx_topbar_dot"></span>TECH NEWS</a>
+      <nav class="zyx_topbar_nav" aria-label="站内导航">
+        <a href="index.html">首页</a>
+        <a href="travel.html" class="zyx_topbar_active">旅行规划</a>
+        <a href="tutor.html">答疑助教</a>
+        <a href="share.html">实战分享</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="zyx_travel_layout">
+    <section class="zyx_travel_intro">
+      <span class="zyx_badge">AI TRAVEL PLANNER</span>
+      <h1 class="zyx_chat_title">AI 旅行规划师</h1>
+      <p class="zyx_chat_desc">输入目的地、天数和预算，豆包帮你规划逐日行程、美食、交通住宿和预算参考。生成后可以继续追问调整，比如"第二天改成爬山"。</p>
+
+      <div class="zyx_chat_status_row">
+        <span id="zyx_travel_status" class="zyx_chat_status">就绪</span>
+        <span class="zyx_chat_service">服务侧：火山方舟（豆包）</span>
+      </div>
+      <p class="zyx_chat_model_line">模型：<span id="zyx_travel_model">加载中...</span></p>
+      <p class="zyx_chat_model_line">接口：<span>POST /api/travel</span></p>
+
+      <div class="zyx_travel_form_card">
+        <h2>填写旅行需求</h2>
+        <label for="zyx_travel_dest">目的地</label>
+        <input id="zyx_travel_dest" type="text" placeholder="例如：成都" maxlength="40">
+
+        <div class="zyx_travel_row">
+          <div>
+            <label for="zyx_travel_days">天数</label>
+            <input id="zyx_travel_days" type="text" placeholder="例如：3 天" maxlength="20">
+          </div>
+          <div>
+            <label for="zyx_travel_budget">预算</label>
+            <input id="zyx_travel_budget" type="text" placeholder="例如：2000 元" maxlength="20">
+          </div>
+        </div>
+
+        <label for="zyx_travel_pref">偏好</label>
+        <input id="zyx_travel_pref" type="text" placeholder="例如：爱吃辣、喜欢自然风景" maxlength="80">
+
+        <button id="zyx_travel_submit" class="zyx_chat_send" type="button">生成行程 →</button>
+        <button id="zyx_travel_clear" class="zyx_chat_mode_btn" type="button">清空重来</button>
+      </div>
+
+      <div class="zyx_chat_quick">
+        <h2>试试这些目的地</h2>
+        <button class="zyx_travel_quick" type="button" data-zyx-dest="成都" data-zyx-days="3 天" data-zyx-budget="2000 元" data-zyx-pref="爱吃辣、想看熊猫">成都 3 天</button>
+        <button class="zyx_travel_quick" type="button" data-zyx-dest="厦门" data-zyx-days="2 天" data-zyx-budget="1500 元" data-zyx-pref="海边、拍照">厦门 2 天</button>
+        <button class="zyx_travel_quick" type="button" data-zyx-dest="西安" data-zyx-days="4 天" data-zyx-budget="3000 元" data-zyx-pref="历史古迹、美食">西安 4 天</button>
+      </div>
+    </section>
+
+    <section class="zyx_chat_window">
+      <div class="zyx_chat_window_head">
+        <h2>行程对话窗口</h2>
+        <p>生成后可继续追问调整，支持多轮对话</p>
+      </div>
+      <div id="zyx_travel_messages" class="zyx_chat_messages" aria-live="polite"></div>
+      <div id="zyx_travel_tip" class="zyx_chat_tip" role="alert"></div>
+      <form id="zyx_travel_form" class="zyx_chat_form">
+        <div class="zyx_chat_input_wrap">
+          <input id="zyx_travel_input" class="zyx_chat_input" type="text" placeholder="生成行程后，在这里追问调整..." maxlength="500" autocomplete="off">
+        </div>
+        <button id="zyx_travel_send" class="zyx_chat_send" type="submit">发送 →</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="js/zyx_main.js"></script>
+  <script src="js/zyx_travel.js"></script>
+</body>
+</html>

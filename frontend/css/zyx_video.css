@@ -1,0 +1,227 @@
+/*
+姓名：赵雨欣 | 学号：24001011029 | 时间：2026-11-26 | 大模型：Tencent Hunyuan Hy
+
+LLM 视频学习助教专属样式：
+左侧播放器 + 时间轴标记，右侧 AI 控制面板 + 结果标签页，底部字幕预览。
+核心视觉：时间轴上的彩色圆点（点击跳转），与 AI 产出类型一一对应。
+*/
+
+.zyx_video_layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(340px, 0.9fr);
+  gap: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+  /* 顶部固定导航高 64px，这里留 88px 才能让面板标题完整露出，不被遮挡 */
+  padding: 88px 24px 20px;
+}
+
+.zyx_video_col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.zyx_video_right { min-width: 0; }
+
+.zyx_video_panel {
+  padding: 18px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+  backdrop-filter: blur(12px);
+}
+
+.zyx_video_panel_head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.zyx_video_panel_head h2 { font-size: 16px; letter-spacing: 0.5px; }
+.zyx_video_badge { padding: 4px 12px; border: 1px solid rgba(94, 234, 212, 0.4); border-radius: 999px; color: var(--zyx_accent); font-size: 11px; }
+.zyx_video_hint { color: var(--zyx_muted); font-size: 11px; }
+
+.zyx_video_player {
+  display: block;
+  width: 100%;
+  max-height: 380px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: #050914;
+}
+
+.zyx_video_source, .zyx_video_subtitle_source { margin-top: 14px; }
+.zyx_video_source label, .zyx_video_subtitle_source label { display: block; margin: 8px 0 5px; color: var(--zyx_muted); font-size: 11px; }
+.zyx_video_source input[type=file], .zyx_video_subtitle_source input[type=file] { width: 100%; color: var(--zyx_muted); font-size: 12px; }
+
+.zyx_video_url_row { display: flex; gap: 8px; }
+.zyx_video_url_row input, .zyx_video_pointask input, .zyx_video_search input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  outline: none;
+  background: rgba(7, 11, 26, 0.5);
+  color: var(--zyx_text);
+  font-size: 12px;
+  font-family: inherit;
+}
+.zyx_video_url_row input:focus, .zyx_video_pointask input:focus, .zyx_video_search input:focus { border-color: var(--zyx_accent); }
+.zyx_video_url_row button, .zyx_video_search button { white-space: nowrap; }
+
+/* 时间轴 */
+.zyx_video_timeline_panel { min-height: 150px; }
+.zyx_video_timeline {
+  position: relative;
+  height: 74px;
+  margin: 26px 10px 12px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(94, 234, 212, 0.18), rgba(129, 140, 248, 0.18));
+}
+.zyx_video_timeline::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 50%;
+  height: 4px;
+  transform: translateY(-50%);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.25);
+}
+/* 空状态：不画轨道，提示文字居中，解决"文字压在彩色横条上" */
+.zyx_video_timeline--empty {
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.03);
+}
+.zyx_video_timeline--empty::before { display: none; }
+.zyx_video_timeline .zyx_video_placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 16px;
+  text-align: center;
+  line-height: 1.6;
+}
+.zyx_video_dot {
+  position: absolute;
+  top: 50%;
+  width: 16px; height: 16px;
+  transform: translate(-50%, -50%);
+  border: 2px solid #fff;
+  border-radius: 50%;
+  cursor: pointer;
+  z-index: 2;
+  transition: transform 0.15s ease;
+}
+.zyx_video_dot:hover { transform: translate(-50%, -50%) scale(1.4); }
+.zyx_video_dot--concept { background: #5eead4; }
+.zyx_video_dot--warning { background: #fbbf24; }
+.zyx_video_dot--question { background: #a5b4fc; }
+.zyx_video_dot--quiz { background: #f472b6; }
+.zyx_video_dot_label {
+  position: absolute;
+  top: -18px;
+  transform: translateX(-50%);
+  color: var(--zyx_muted);
+  font-size: 9px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.zyx_video_legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; color: var(--zyx_muted); font-size: 11px; }
+.zyx_video_legend span { display: inline-flex; align-items: center; gap: 5px; }
+.zyx_video_legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+
+/* 右侧面板 */
+.zyx_video_actions { display: flex; flex-direction: column; gap: 8px; }
+.zyx_video_pointask { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.zyx_video_pointask > input { width: 100%; margin: 8px 0; }
+.zyx_video_search { display: flex; gap: 8px; margin-top: 14px; }
+
+/* 结果标签页 */
+.zyx_video_tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+.zyx_video_tab {
+  padding: 7px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--zyx_muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+.zyx_video_tab--active { border-color: var(--zyx_accent); background: rgba(94, 234, 212, 0.14); color: var(--zyx_accent); }
+.zyx_video_result { max-height: 460px; overflow-y: auto; }
+
+.zyx_video_item {
+  margin-bottom: 10px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  background: rgba(7, 11, 26, 0.4);
+}
+.zyx_video_item_head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.zyx_video_time {
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgba(94, 234, 212, 0.16);
+  color: var(--zyx_accent);
+  font-family: Consolas, monospace;
+  font-size: 11px;
+  cursor: pointer;
+}
+.zyx_video_time:hover { background: rgba(94, 234, 212, 0.3); }
+.zyx_video_type { padding: 2px 8px; border-radius: 999px; font-size: 10px; }
+.zyx_video_type--concept { background: rgba(94, 234, 212, 0.16); color: #5eead4; }
+.zyx_video_type--warning { background: rgba(251, 191, 36, 0.16); color: #fbbf24; }
+.zyx_video_type--question { background: rgba(165, 180, 252, 0.16); color: #a5b4fc; }
+.zyx_video_type--quiz { background: rgba(244, 114, 182, 0.16); color: #f472b6; }
+.zyx_video_item p { color: var(--zyx_text); font-size: 13px; line-height: 1.75; }
+.zyx_video_placeholder { padding: 30px 10px; color: var(--zyx_muted); font-size: 13px; text-align: center; }
+.zyx_video_option { display: block; margin: 4px 0; color: var(--zyx_muted); font-size: 12px; }
+.zyx_video_answer { margin-top: 6px; color: #6ee7b7; font-size: 12px; }
+
+/* 底部字幕 */
+.zyx_video_subtitles {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px 60px;
+}
+.zyx_video_cues {
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 10px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+}
+.zyx_video_cue { display: flex; gap: 12px; padding: 7px 4px; border-bottom: 1px dashed rgba(255, 255, 255, 0.08); font-size: 12px; }
+.zyx_video_cue:last-child { border-bottom: 0; }
+.zyx_video_cue_time { flex: 0 0 56px; color: var(--zyx_accent); font-family: Consolas, monospace; cursor: pointer; }
+.zyx_video_cue_text { color: var(--zyx_muted); }
+
+/* ===== 三项创新面板 ===== */
+.zyx_innovation_panel { border-color: rgba(165, 180, 252, 0.35); }
+.zyx_innovation_block { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.1); }
+.zyx_innovation_block:first-of-type { margin-top: 0; border-top: 0; }
+.zyx_innovation_block h3 { margin: 0 0 10px; font-size: 13px; color: #a5b4fc; }
+.zyx_innov_check { display: flex; align-items: center; gap: 8px; color: var(--zyx_muted); font-size: 12px; cursor: pointer; }
+.zyx_innov_hidden { display: none; }
+
+.zyx_innov_clips { margin-top: 10px; }
+.zyx_innov_clip {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 8px; padding: 10px 12px;
+  border: 1px solid rgba(255,255,255,0.1); border-radius: 10px;
+  background: rgba(7,11,26,0.4);
+}
+.zyx_innov_clip_range { padding: 3px 8px; border-radius: 6px; background: rgba(165,180,252,0.16); color: #a5b4fc; font-family: Consolas, monospace; font-size: 11px; cursor: pointer; }
+.zyx_innov_clip_title { color: var(--zyx_text); font-size: 13px; font-weight: 700; }
+.zyx_innov_clip_reason { color: var(--zyx_muted); font-size: 11px; }
+
+.zyx_innov_locate_result { margin-top: 10px; }
+.zyx_innov_locate_card { padding: 12px 14px; border: 1px solid rgba(94,234,212,0.3); border-radius: 10px; background: rgba(94,234,212,0.07); }
+.zyx_innov_locate_card p { margin: 5px 0; color: var(--zyx_text); font-size: 12px; line-height: 1.7; }
+.zyx_innov_locate_range { display: inline-block; margin-right: 8px; padding: 3px 9px; border-radius: 6px; background: rgba(94,234,212,0.2); color: var(--zyx_accent); font-family: Consolas, monospace; font-size: 12px; cursor: pointer; }
+.zyx_innov_locate_shot { display: block; width: 100%; max-height: 220px; margin-top: 10px; border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; object-fit: contain; }
+
+.zyx_innov_quiz_box { margin-top: 12px; padding: 12px 14px; border: 1px solid rgba(251,191,36,0.3); border-radius: 10px; background: rgba(251,191,36,0.07); }
+.zyx_innov_quiz_q { margin: 0 0 10px; color: var(--zyx_text); font-size: 13px; line-height: 1.7; }
+.zyx_innov_quiz_options { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.zyx_innov_quiz_option { padding: 8px 10px; border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; color: var(--zyx_text); font-size: 12px; cursor: pointer; }
+.zyx_innov_quiz_option:hover { border-color: var(--zyx_accent); }
+.zyx_innov_quiz_option--selected { border-color: var(--zyx_accent); background: rgba(94,234,212,0.14); }
+
+@media (max-width: 1000px) {
+  .zyx_video_layout { grid-template-columns: 1fr; }
+}

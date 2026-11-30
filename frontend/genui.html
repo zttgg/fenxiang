@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 | 时间：2026-11-30 | 大模型：DeepSeek-V4.1-Flash
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI 生成式界面工坊 - 一句话生成可交互页面">
+  <title>AI 生成式界面工坊 | 赵雨欣</title>
+  <link rel="stylesheet" href="css/zyx_style.css">
+  <link rel="stylesheet" href="css/zyx_genui.css">
+</head>
+<body>
+  <canvas id="zyx_canvas" aria-hidden="true"></canvas>
+
+  <div class="zyx_page zyx_gu_page">
+    <header class="zyx_header">
+      <span class="zyx_badge">新方向 / 生成式界面 Generative UI</span>
+      <h1 class="zyx_title zyx_title--small">AI 生成式界面工坊</h1>
+      <p class="zyx_subtitle">说一句话，AI 当场生成一个能真实操作的页面：表单能填、图表能画、数据能导出、HTML 能下载</p>
+    </header>
+
+    <main class="zyx_gu_layout">
+      <!-- 左栏：需求输入 -->
+      <section class="zyx_gu_panel">
+        <div class="zyx_gu_head">
+          <h2>需求描述</h2>
+          <span>模型输出界面协议，不是聊天文字</span>
+        </div>
+
+        <textarea id="zyx_gu_need" class="zyx_gu_textarea" maxlength="300"
+          placeholder="例如：做一个奶茶店点单页面，要有招牌饮品卡片、点单表单和本周销量统计"></textarea>
+
+        <div class="zyx_gu_label">快捷模板</div>
+        <div class="zyx_gu_presets" id="zyx_gu_presets">
+          <button class="zyx_gu_chip" type="button" data-need="做一个奶茶店在线点单页面，包含招牌饮品卡片、点单表单和本周销量图表">奶茶店点单</button>
+          <button class="zyx_gu_chip" type="button" data-need="做一个校园社团招新报名页面，包含社团介绍卡片、报名表单和报名须知">社团招新报名</button>
+          <button class="zyx_gu_chip" type="button" data-need="做一个健身打卡数据看板，包含本月核心指标、每周训练时长柱状图和打卡表单">健身数据看板</button>
+          <button class="zyx_gu_chip" type="button" data-need="做一个二手书交易发布页面，包含书籍分类卡片、发布表单和交易须知">二手书发布</button>
+        </div>
+
+        <div class="zyx_gu_label">视觉风格</div>
+        <div class="zyx_gu_styles" id="zyx_gu_styles">
+          <button class="zyx_gu_style is-active" type="button" data-style="清新">清新</button>
+          <button class="zyx_gu_style" type="button" data-style="商务">商务</button>
+          <button class="zyx_gu_style" type="button" data-style="活泼">活泼</button>
+          <button class="zyx_gu_style" type="button" data-style="简约">简约</button>
+        </div>
+
+        <button id="zyx_gu_generate" class="zyx_gu_submit" type="button">✨ 生成界面</button>
+
+        <div class="zyx_gu_label">二次修改（在上一版基础上改）</div>
+        <div class="zyx_gu_modify-row">
+          <input id="zyx_gu_modify" class="zyx_gu_input" type="text" maxlength="120"
+            placeholder="例如：标题改成「夜猫奶茶」，再加一个会员积分区块">
+          <button id="zyx_gu_modifyBtn" class="zyx_gu_mini-btn" type="button" disabled>改进</button>
+        </div>
+
+        <div class="zyx_gu_head zyx_gu_head--tight">
+          <h2>界面协议 JSON</h2>
+          <span id="zyx_gu_status">等待生成</span>
+        </div>
+        <pre id="zyx_gu_json" class="zyx_gu_json">尚未生成。左侧输入需求后点击「生成界面」。</pre>
+      </section>
+
+      <!-- 右栏：真实渲染预览 -->
+      <section class="zyx_gu_panel zyx_gu_panel--preview">
+        <div class="zyx_gu_toolbar">
+          <div class="zyx_gu_dots"><i></i><i></i><i></i></div>
+          <span class="zyx_gu_url">zyx-preview://generated-page</span>
+          <div class="zyx_gu_tools">
+            <button id="zyx_gu_export" class="zyx_gu_mini-btn" type="button" disabled>导出 HTML</button>
+            <button id="zyx_gu_copy" class="zyx_gu_mini-btn" type="button" disabled>复制 JSON</button>
+          </div>
+        </div>
+
+        <div id="zyx_gu_preview" class="zyx_gu_preview">
+          <div class="zyx_gu_empty">
+            <div class="zyx_gu_empty-icon">🪄</div>
+            <p>生成的页面会出现在这里</p>
+            <span>不是截图，是真实 DOM：输入框能打字，按钮能点</span>
+          </div>
+        </div>
+
+        <div class="zyx_gu_data">
+          <div class="zyx_gu_data-head">
+            <span>表单提交数据（填完点提交看这里）</span>
+            <button id="zyx_gu_dataCopy" class="zyx_gu_mini-btn" type="button" disabled>复制</button>
+          </div>
+          <pre id="zyx_gu_dataJson" class="zyx_gu_data-json">还没有提交数据。</pre>
+        </div>
+      </section>
+    </main>
+
+    <footer class="zyx_footer">
+      <p>大连东软信息学院 · 赵雨欣（24001011029） · 2026</p>
+    </footer>
+
+    <a class="zyx_db_back" href="index.html">← 返回首页</a>
+  </div>
+
+  <script src="js/zyx_main.js"></script>
+  <script src="js/zyx_genui.js"></script>
+</body>
+</html>

@@ -15,8 +15,8 @@ const zyx_port = 8029;
 const zyx_frontendDir = zyx_path.join(__dirname, '..', 'frontend');
 
 zyx_app.use(zyx_cors());
-zyx_app.use(zyx_express.json());
-zyx_app.use(zyx_express.urlencoded({ extended: true }));
+zyx_app.use(zyx_express.json({ limit: '8mb' }));
+zyx_app.use(zyx_express.urlencoded({ extended: true, limit: '8mb' }));
 zyx_app.use(zyx_express.static(zyx_frontendDir));
 zyx_app.use('/api', zyx_routes);
 

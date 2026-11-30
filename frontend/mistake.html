@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 | 时间：2026-11-26 | 大模型：Tencent Hunyuan Hy
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI 错题整理复盘助手 - 粘贴题干与错解，AI 输出知识点、错因、正确思路与同类考点">
+  <title>AI 错题整理复盘助手 | 赵雨欣</title>
+  <link rel="stylesheet" href="css/zyx_style.css">
+  <link rel="stylesheet" href="css/zyx_mistake.css?v=2">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <canvas id="zyx_canvas" aria-hidden="true"></canvas>
+
+  <header class="zyx_topbar">
+    <div class="zyx_topbar_inner">
+      <a class="zyx_topbar_brand" href="index.html"><span class="zyx_topbar_dot"></span>TECH NEWS</a>
+      <nav class="zyx_topbar_nav" aria-label="站内导航">
+        <a href="index.html">首页</a>
+        <a href="mistake.html" class="zyx_topbar_active">错题复盘</a>
+        <a href="tutor.html">答疑助教</a>
+        <a href="video.html">视频助教</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="zyx_mistake_layout">
+    <section class="zyx_mistake_intro">
+      <span class="zyx_badge">AI MISTAKE REVIEWER</span>
+      <h1 class="zyx_chat_title">AI 错题整理复盘助手</h1>
+      <p class="zyx_chat_desc">粘贴一道错题的题干和你的错误解答，AI 自动整理成四块：对应知识点、错因分析、正确解题思路、同类考点提醒。结果分块清晰，一眼看懂。</p>
+
+      <div class="zyx_chat_status_row">
+        <span id="zyx_mistake_status" class="zyx_chat_status">就绪</span>
+        <span class="zyx_chat_service">服务侧：火山方舟（豆包）</span>
+      </div>
+      <p class="zyx_chat_model_line">模型：<span id="zyx_mistake_model">加载中...</span></p>
+      <p class="zyx_chat_model_line">接口：<span>POST /api/mistake</span></p>
+
+      <div class="zyx_mistake_form_card">
+        <div class="zyx_mistake_tabs" role="tablist">
+          <button class="zyx_mistake_tab zyx_mistake_tab--active" data-zyx-mode="text" type="button">文字错题</button>
+          <button class="zyx_mistake_tab" data-zyx-mode="video" type="button">🎬 视频分析</button>
+        </div>
+
+        <div id="zyx_mistake_text_panel">
+          <h2>粘贴你的错题</h2>
+          <label for="zyx_mistake_subject">科目</label>
+        <select id="zyx_mistake_subject" class="zyx_mistake_select">
+          <option value="数学">数学</option>
+          <option value="英语">英语</option>
+          <option value="物理">物理</option>
+          <option value="化学">化学</option>
+          <option value="计算机">计算机</option>
+          <option value="语文">语文</option>
+        </select>
+
+        <label for="zyx_mistake_question">题目题干</label>
+        <textarea id="zyx_mistake_question" class="zyx_mistake_textarea" rows="5" placeholder="例如：已知函数 f(x)=x²-2x，求 f(x) 在区间 [0,3] 上的最小值。"></textarea>
+
+        <label for="zyx_mistake_wrong">我的错误解答</label>
+        <textarea id="zyx_mistake_wrong" class="zyx_mistake_textarea" rows="4" placeholder="例如：我直接把 x=0 代入得到 0，认为最小值为 0..."></textarea>
+
+        <button id="zyx_mistake_submit" class="zyx_chat_send" type="button">开始复盘 →</button>
+        <button id="zyx_mistake_clear" class="zyx_chat_mode_btn" type="button">清空重来</button>
+        </div>
+
+        <div id="zyx_mistake_video_panel" class="zyx_mistake_hidden">
+          <h2>从错题讲解视频分析</h2>
+          <p class="zyx_mistake_hint">上传视频字幕（SRT / VTT），AI 会从字幕还原出错题，输出四块复盘并标注题目出现的时间点。</p>
+          <label for="zyx_mistake_subtitle_file">① 上传字幕文件</label>
+          <input id="zyx_mistake_subtitle_file" type="file" accept=".srt,.vtt,.txt">
+          <label for="zyx_mistake_subtitle_text">② 或直接粘贴字幕文本</label>
+          <textarea id="zyx_mistake_subtitle_text" class="zyx_mistake_textarea" rows="6" placeholder="00:00:01,000 --> 00:00:05,000&#10;同学们看这道题，很多同学会直接把 x=0 代入..."></textarea>
+          <button id="zyx_mistake_video_demo" class="zyx_chat_mode_btn" type="button">加载示例字幕（二次函数错题讲解）</button>
+          <button id="zyx_mistake_video_submit" class="zyx_chat_send" type="button">从视频分析错题 →</button>
+          <p id="zyx_mistake_video_info" class="zyx_mistake_hint"></p>
+        </div>
+      </div>
+
+      <div class="zyx_chat_quick" id="zyx_mistake_examples">
+        <h2>试试这些例题</h2>
+        <button class="zyx_mistake_example" type="button" data-zyx-example="math">数学·二次函数最值</button>
+        <button class="zyx_mistake_example" type="button" data-zyx-example="english">英语·时态填空</button>
+        <button class="zyx_mistake_example" type="button" data-zyx-example="cs">计算机·时间复杂度</button>
+      </div>
+    </section>
+
+    <section class="zyx_mistake_result">
+      <div class="zyx_mistake_result_head">
+        <h2>复盘结果</h2>
+        <p>四块结构化输出，逐项击破错因</p>
+      </div>
+
+      <div id="zyx_mistake_video_meta" class="zyx_mistake_video_meta zyx_mistake_hidden">
+        <span class="zyx_mistake_meta_label">视频还原题目</span>
+        <p id="zyx_mistake_question_out"></p>
+        <span class="zyx_mistake_time_badge">题目时间点：<strong id="zyx_mistake_time_out">00:00</strong></span>
+      </div>
+
+      <div class="zyx_mistake_card zyx_mistake_card--knowledge">
+        <h3><span class="zyx_mistake_card_no">01</span>对应知识点</h3>
+        <div id="zyx_mistake_knowledge" class="zyx_mistake_card_body zyx_mistake_empty">提交错题后，这里显示考查的核心概念</div>
+      </div>
+
+      <div class="zyx_mistake_card zyx_mistake_card--cause">
+        <h3><span class="zyx_mistake_card_no">02</span>错因分析</h3>
+        <div id="zyx_mistake_cause" class="zyx_mistake_card_body zyx_mistake_empty">这里指出错在哪一步、为什么错</div>
+      </div>
+
+      <div class="zyx_mistake_card zyx_mistake_card--solution">
+        <h3><span class="zyx_mistake_card_no">03</span>正确解题思路</h3>
+        <div id="zyx_mistake_solution" class="zyx_mistake_card_body zyx_mistake_empty">这里给出分步的正确解法</div>
+      </div>
+
+      <div class="zyx_mistake_card zyx_mistake_card--reminder">
+        <h3><span class="zyx_mistake_card_no">04</span>同类考点提醒</h3>
+        <div id="zyx_mistake_reminder" class="zyx_mistake_card_body zyx_mistake_empty">这里总结易混点与举一反三提示</div>
+      </div>
+
+      <div class="zyx_mistake_followup">
+        <label for="zyx_mistake_follow_input">还没懂？继续追问（基于这道错题）</label>
+        <div class="zyx_mistake_followup_row">
+          <input id="zyx_mistake_follow_input" type="text" placeholder="例如：能换个方法讲一遍吗？" maxlength="300">
+          <button id="zyx_mistake_follow_send" class="zyx_chat_mode_btn" type="button">追问</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/zyx_main.js"></script>
+  <script src="js/zyx_mistake.js?v=2"></script>
+</body>
+</html>

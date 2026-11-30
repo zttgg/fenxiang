@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 | 时间：2026-11-23 | 大模型：Tencent Hunyuan Hy
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="智享校园生活助手 - 多提供方 AI 聊天助手">
+  <title>AI 聊天助手 | 赵雨欣</title>
+  <link rel="stylesheet" href="css/zyx_style.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <canvas id="zyx_canvas" aria-hidden="true"></canvas>
+
+  <header class="zyx_topbar">
+    <div class="zyx_topbar_inner">
+      <a class="zyx_topbar_brand" href="index.html"><span class="zyx_topbar_dot"></span>TECH NEWS</a>
+      <nav class="zyx_topbar_nav" aria-label="站内导航">
+        <a href="index.html">首页</a>
+        <a href="news.html">新闻列表</a>
+        <a href="image.html">图文列表</a>
+        <a href="database.html">数据库连接</a>
+        <a href="chat.html" class="zyx_topbar_active">AI 聊天</a>
+        <a href="knowledge.html">知识库</a>
+        <a href="vision.html">图谱识别</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="zyx_chat_layout">
+    <section class="zyx_chat_intro">
+      <span class="zyx_badge">MULTI-PROVIDER AI CHAT</span>
+      <h1 class="zyx_chat_title">AI 聊天助手</h1>
+      <p class="zyx_chat_desc">支持在硅基流动与七牛之间自由切换，并可开始知识库问答。服务配置由后端从 .env 读取，API Key 不会暴露给前端浏览器。</p>
+
+      <div class="zyx_chat_status_row">
+        <span id="zyx_chat_status" class="zyx_chat_status">连接中...</span>
+        <span id="zyx_chat_service" class="zyx_chat_service">服务侧：加载中</span>
+      </div>
+      <p class="zyx_chat_model_line">模型：<span id="zyx_chat_model">加载中...</span></p>
+
+      <div class="zyx_chat_quick">
+        <h2>试试这些问题</h2>
+        <button class="zyx_chat_quick_item" type="button" data-zyx-question="用一句话介绍人工智能">用一句话介绍人工智能</button>
+        <button class="zyx_chat_quick_item" type="button" data-zyx-question="写一个科技新闻标题">写一个科技新闻标题</button>
+        <button class="zyx_chat_quick_item" type="button" data-zyx-question="解释大语言模型">解释大语言模型</button>
+      </div>
+    </section>
+
+    <section class="zyx_chat_window">
+      <div class="zyx_chat_window_head">
+        <h2>对话窗口</h2>
+        <p>切换服务快照自动开始新对话</p>
+      </div>
+
+      <div class="zyx_chat_modebar">
+        <button id="zyx_chat_kb_mode" class="zyx_chat_mode_btn" type="button">知识库问答</button>
+        <button id="zyx_chat_service_btn" class="zyx_chat_mode_btn" type="button">服务侧</button>
+        <button id="zyx_chat_stream" class="zyx_chat_mode_btn zyx_chat_mode_btn--active" type="button">流式输出：开</button>
+        <select id="zyx_chat_provider" class="zyx_chat_select" aria-label="模型提供方">
+          <option value="siliconflow">硅基流动</option>
+          <option value="qiniu">七牛</option>
+          <option value="ark">火山方舟</option>
+        </select>
+        <select id="zyx_chat_mic" class="zyx_chat_select" aria-label="选择麦克风">
+          <option value="">默认麦克风</option>
+        </select>
+        <button id="zyx_chat_speech" class="zyx_chat_mode_btn" type="button">语音识别</button>
+        <label class="zyx_chat_mode_btn zyx_chat_upload_btn" for="zyx_chat_audio_file">上传音频</label>
+        <input id="zyx_chat_audio_file" class="zyx_chat_audio_file" type="file" accept="audio/*">
+        <button id="zyx_chat_speech_local" class="zyx_chat_mode_btn" type="button">本地识别备用</button>
+        <button id="zyx_chat_clear" class="zyx_chat_mode_btn" type="button">清空对话</button>
+      </div>
+
+      <div id="zyx_chat_messages" class="zyx_chat_messages" aria-live="polite"></div>
+
+      <div id="zyx_chat_tip" class="zyx_chat_tip" role="alert"></div>
+
+      <form id="zyx_chat_form" class="zyx_chat_form">
+        <div class="zyx_chat_input_wrap">
+          <input id="zyx_chat_input" class="zyx_chat_input" type="text" placeholder="输入你的问题..." maxlength="2000" autocomplete="off">
+          <span id="zyx_chat_count" class="zyx_chat_count">0 / 2000</span>
+        </div>
+        <button id="zyx_chat_send" class="zyx_chat_send" type="submit">发送 →</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="js/zyx_main.js"></script>
+  <script src="js/zyx_chat.js"></script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 | 时间：2026-11-25 | 大模型：Tencent Hunyuan Hy
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="智享校园生活助手 - 火山方舟豆包驱动的计算机课程答疑助教">
+  <title>计算机课程答疑助教 | 赵雨欣</title>
+  <link rel="stylesheet" href="css/zyx_style.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <canvas id="zyx_canvas" aria-hidden="true"></canvas>
+
+  <header class="zyx_topbar">
+    <div class="zyx_topbar_inner">
+      <a class="zyx_topbar_brand" href="index.html"><span class="zyx_topbar_dot"></span>TECH NEWS</a>
+      <nav class="zyx_topbar_nav" aria-label="站内导航">
+        <a href="index.html">首页</a>
+        <a href="chat.html">AI 聊天</a>
+        <a href="knowledge.html">知识库</a>
+        <a href="tutor.html" class="zyx_topbar_active">答疑助教</a>
+        <a href="review.html">情感分类</a>
+        <a href="llm.html">LLM 实践</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="zyx_chat_layout">
+    <section class="zyx_chat_intro">
+      <span class="zyx_badge">COMPUTER COURSE TUTOR</span>
+      <h1 class="zyx_chat_title">计算机课程答疑助教</h1>
+      <p class="zyx_chat_desc">由火山方舟豆包大模型驱动，只回答学习方面的问题：课程知识、学习方法咨询，尤其擅长前端、Java 后端、计算机网络与全栈开发。回答通俗分点，不懂的可以继续追问。</p>
+
+      <div class="zyx_chat_status_row">
+        <span id="zyx_tutor_status" class="zyx_chat_status">连接中...</span>
+        <span id="zyx_tutor_service" class="zyx_chat_service">服务侧：火山方舟</span>
+      </div>
+      <p class="zyx_chat_model_line">模型：<span id="zyx_tutor_model">加载中...</span></p>
+      <p class="zyx_chat_model_line">接口：<span>POST /api/chat</span></p>
+
+      <div class="zyx_tutor_scope">
+        <h2>擅长领域</h2>
+        <ul>
+          <li>前端：HTML / CSS / JavaScript / 响应式布局</li>
+          <li>Java 后端：Spring Boot / 接口设计 / 分层架构</li>
+          <li>计算机网络：HTTP / TCP/IP / 跨域与安全</li>
+          <li>全栈开发：前后端交互 / 数据库 / 项目部署</li>
+        </ul>
+        <p>以上领域分点详解，其他学科的学习问题也尽量解答；闲聊、娱乐等与学习无关的问题会礼貌引导留言，不编造答案。</p>
+      </div>
+
+      <div class="zyx_chat_quick">
+        <h2>试试这些问题</h2>
+        <button class="zyx_tutor_quick_item" type="button" data-zyx-question="用通俗的话解释什么是闭包的形成条件，分点说明">什么是闭包？分点说明</button>
+        <button class="zyx_tutor_quick_item" type="button" data-zyx-question="HTTP 和 HTTPS 的区别是什么？请分点说明">HTTP 和 HTTPS 有什么区别？</button>
+        <button class="zyx_tutor_quick_item" type="button" data-zyx-question="Spring Boot 里 Controller、Service、Mapper 三层分别负责什么？">Java 后端三层架构怎么理解？</button>
+        <button class="zyx_tutor_quick_item" type="button" data-zyx-question="前后端分离项目里，跨域问题是怎么产生的，怎么解决？">前后端分离的跨域问题怎么解决？</button>
+      </div>
+    </section>
+
+    <section class="zyx_chat_window">
+      <div class="zyx_chat_window_head">
+        <h2>答疑对话窗口</h2>
+        <p>每轮会携带完整对话上下文，支持连续追问</p>
+      </div>
+
+      <div class="zyx_chat_modebar">
+        <button id="zyx_tutor_clear" class="zyx_chat_mode_btn" type="button">清空对话</button>
+        <span class="zyx_tutor_mode_info">多轮对话已开启 · system 人设由后端固定注入</span>
+      </div>
+
+      <div id="zyx_tutor_messages" class="zyx_chat_messages" aria-live="polite"></div>
+
+      <div id="zyx_tutor_tip" class="zyx_chat_tip" role="alert"></div>
+
+      <form id="zyx_tutor_form" class="zyx_chat_form">
+        <div class="zyx_chat_input_wrap">
+          <input id="zyx_tutor_input" class="zyx_chat_input" type="text" placeholder="输入计算机课程相关的问题..." maxlength="2000" autocomplete="off">
+          <span id="zyx_tutor_count" class="zyx_chat_count">0 / 2000</span>
+        </div>
+        <button id="zyx_tutor_send" class="zyx_chat_send" type="submit">发送 →</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="js/zyx_main.js"></script>
+  <script src="js/zyx_tutor.js"></script>
+</body>
+</html>

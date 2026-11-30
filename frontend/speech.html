@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 | 时间：2026-11-24 | 大模型：Tencent Hunyuan Hy
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="智享校园生活助手 - 独立语音识别页面">
+  <title>语音识别 | 赵雨欣</title>
+  <link rel="stylesheet" href="css/zyx_style.css">
+</head>
+<body>
+  <canvas id="zyx_canvas" aria-hidden="true"></canvas>
+
+  <div class="zyx_page">
+    <header class="zyx_header">
+      <span class="zyx_badge">七牛云模型 / 语音识别</span>
+      <h1 class="zyx_title zyx_title--small">语音识别</h1>
+      <p class="zyx_subtitle">录音或上传音频文件，一键转为文字；基于七牛 Qwen-Omni 多模态模型</p>
+    </header>
+
+    <main class="zyx_speech_layout">
+      <!-- 左侧：录音 + 上传 -->
+      <section class="zyx_speech_card">
+        <div class="zyx_speech_card-head">
+          <h2 class="zyx_speech_card-title">录音 / 上传</h2>
+          <span class="zyx_speech_card-sub">支持网页录音或本地音频文件</span>
+        </div>
+
+        <div class="zyx_speech_upload-area" id="zyx_speech_uploadArea">
+          <label class="zyx_speech_upload-label" for="zyx_speech_file">
+            <div class="zyx_speech_upload-icon">🎙️</div>
+            <div class="zyx_speech_upload-text">点击选择或拖拽音频文件到此处</div>
+            <div class="zyx_speech_upload-hint">支持 mp3 / wav / webm / m4a / ogg 等格式</div>
+          </label>
+          <input id="zyx_speech_file" type="file" accept="audio/*" hidden>
+        </div>
+
+        <div id="zyx_speech_playerBox" class="zyx_speech_player-box" hidden>
+          <div class="zyx_speech_player-info">
+            <span id="zyx_speech_fileName" class="zyx_speech_file-name">--</span>
+            <span id="zyx_speech_fileSize" class="zyx_speech_file-size">--</span>
+          </div>
+          <audio id="zyx_speech_audioPlayer" controls class="zyx_speech_audio-player"></audio>
+        </div>
+
+        <div class="zyx_speech_mic-row">
+          <select id="zyx_speech_mic" class="zyx_chat_select" aria-label="选择麦克风">
+            <option value="">默认麦克风</option>
+          </select>
+          <button id="zyx_speech_recordBtn" class="zyx_speech_btn zyx_speech_btn--record" type="button">🎤 开始录音</button>
+          <span id="zyx_speech_recordStatus" class="zyx_speech_record-status">未录音</span>
+        </div>
+
+        <div id="zyx_speech_recordWave" class="zyx_speech-wave" hidden>
+          <canvas id="zyx_speech_waveCanvas" class="zyx_speech-wave-canvas" width="360" height="60"></canvas>
+          <span id="zyx_speech_recordTimer" class="zyx_speech_timer">00:00</span>
+        </div>
+      </section>
+
+      <!-- 右侧：识别结果 -->
+      <section class="zyx_speech_card">
+        <div class="zyx_speech_card-head">
+          <h2 class="zyx_speech_card-title">识别结果</h2>
+          <span class="zyx_speech_card-sub">基于七牛 Qwen-Omni 多模态模型</span>
+        </div>
+
+        <div class="zyx_speech_result-box">
+          <div id="zyx_speech_result" class="zyx_speech_result-text">
+            <span class="zyx_speech_result-placeholder">等待录音或上传音频...</span>
+          </div>
+        </div>
+
+        <div class="zyx_speech_result-meta">
+          <span id="zyx_speech_modelInfo" class="zyx_speech_model">模型：qwen/qwen3.8-omni-flash</span>
+          <span id="zyx_speech_langInfo" class="zyx_speech_lang">--</span>
+          <span id="zyx_speech_durationInfo" class="zyx_speech_duration">--</span>
+        </div>
+
+        <div class="zyx_speech_action-row">
+          <button id="zyx_speech_recognizeBtn" class="zyx_speech_btn zyx_speech_btn--primary" type="button" disabled>
+            🔍 开始识别
+          </button>
+          <button id="zyx_speech_copyBtn" class="zyx_speech_btn zyx_speech_btn--ghost" type="button" disabled>
+            📋 复制结果
+          </button>
+          <button id="zyx_speech_clearBtn" class="zyx_speech_btn zyx_speech_btn--ghost" type="button">
+            🗑️ 清空
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="zyx_speech_banner">
+      <span class="zyx_speech_banner-icon">📝</span>
+      <span>语音识别 · 录音 → 转文字</span>
+    </footer>
+
+    <a class="zyx_db_back" href="index.html">← 返回首页</a>
+  </div>
+
+  <script src="js/zyx_main.js"></script>
+  <script src="js/zyx_speech.js"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 | 时间：2026-11-23 | 大模型：Tencent Hunyuan Hy
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="智享校园生活助手 - 中华美食街在线客服">
+  <title>中华美食街客服 | 赵雨欣</title>
+  <link rel="stylesheet" href="css/zyx_style.css">
+</head>
+<body>
+  <canvas id="zyx_canvas" aria-hidden="true"></canvas>
+
+  <div class="zyx_page zyx_page--narrow">
+    <header class="zyx_header">
+      <span class="zyx_badge">中华美食街 / 在线客服</span>
+      <h1 class="zyx_title zyx_title--small">中华美食街客服</h1>
+      <p class="zyx_subtitle">只解答营业时间、招牌菜、配送范围三类问题，其他问题请留言</p>
+    </header>
+
+    <main class="zyx_chat_panel">
+      <div class="zyx_chat_toolbar">
+        <span class="zyx_chat_model">模型：deepseek-ai/DeepSeek-V4-Flash</span>
+        <button id="zyx_chat_clear" class="zyx_chat_clear" type="button">清空对话</button>
+      </div>
+
+      <div id="zyx_chat_messages" class="zyx_chat_messages" aria-live="polite">
+        <div class="zyx_chat_message zyx_chat_message--assistant">
+          <div class="zyx_chat_label">客</div>
+          <div class="zyx_chat_bubble">您好，欢迎来到中华美食街！营业时间、招牌菜、配送范围都可以问我。</div>
+        </div>
+      </div>
+
+      <div id="zyx_chat_status" class="zyx_db_status" role="alert"></div>
+
+      <form id="zyx_chat_form" class="zyx_chat_form">
+        <input id="zyx_chat_input" class="zyx_chat_input" type="text" placeholder="例如：营业时间是几点？" autocomplete="off">
+        <button id="zyx_chat_send" class="zyx_chat_send" type="submit">发送</button>
+      </form>
+
+      <a class="zyx_db_back" href="index.html">← 返回首页</a>
+    </main>
+  </div>
+
+  <script src="js/zyx_main.js"></script>
+  <script src="js/zyx_ai.js"></script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+/*
+姓名：赵雨欣 | 学号：24001011029 | 时间：2026-11-26 | 大模型：Tencent Hunyuan Hy
+
+AI 旅行视频分析师样式：左侧视频 + 画面识别，右侧景象描述 + 旅行笔记 + 字幕。
+顶部留 88px 避开固定导航（zyx_topbar 高 64px）。
+*/
+
+.zyx_tv_layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(340px, 0.9fr);
+  gap: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 88px 24px 48px;
+}
+.zyx_tv_col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.zyx_tv_right { min-width: 0; }
+
+.zyx_tv_panel {
+  padding: 18px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+  backdrop-filter: blur(12px);
+}
+.zyx_tv_panel_head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.zyx_tv_panel_head h2 { font-size: 16px; }
+.zyx_tv_badge { padding: 4px 12px; border: 1px solid rgba(94, 234, 212, 0.4); border-radius: 999px; color: var(--zyx_accent); font-size: 11px; }
+.zyx_tv_hint { color: var(--zyx_muted); font-size: 11px; line-height: 1.6; }
+
+.zyx_tv_player {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: #050914;
+}
+.zyx_tv_capture_canvas { display: none; }
+
+.zyx_tv_source, .zyx_tv_subtitle { margin-top: 14px; }
+.zyx_tv_source label, .zyx_tv_subtitle label, .zyx_tv_panel label { display: block; margin: 8px 0 5px; color: var(--zyx_muted); font-size: 11px; }
+.zyx_tv_source input[type=file], .zyx_tv_subtitle input[type=file] { width: 100%; color: var(--zyx_muted); font-size: 12px; }
+
+.zyx_tv_row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.zyx_tv_row input[type=text] {
+  flex: 1;
+  min-width: 160px;
+  padding: 9px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  outline: none;
+  background: rgba(7, 11, 26, 0.5);
+  color: var(--zyx_text);
+  font-size: 12px;
+  font-family: inherit;
+}
+.zyx_tv_row input[type=text]:focus, .zyx_tv_textarea:focus { border-color: var(--zyx_accent); }
+
+.zyx_tv_upload_btn {
+  display: inline-block;
+  padding: 9px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  color: var(--zyx_text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.zyx_tv_scene_preview {
+  margin-top: 12px;
+  min-height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.zyx_tv_scene_preview img { width: 100%; max-height: 200px; object-fit: contain; }
+.zyx_tv_scene_result {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--zyx_accent);
+  border-radius: 10px;
+  background: rgba(94, 234, 212, 0.08);
+}
+.zyx_tv_scene_result strong { color: var(--zyx_accent); font-size: 12px; }
+.zyx_tv_scene_result p { margin: 6px 0 0; color: var(--zyx_text); font-size: 13px; line-height: 1.7; white-space: pre-wrap; }
+
+.zyx_tv_textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  outline: none;
+  background: rgba(7, 11, 26, 0.5);
+  color: var(--zyx_text);
+  font-size: 13px;
+  font-family: inherit;
+  line-height: 1.7;
+  resize: vertical;
+}
+.zyx_tv_panel > .zyx_chat_send { width: 100%; margin: 14px 0 8px; }
+
+/* 旅行笔记 */
+.zyx_tv_notes_panel { min-height: 180px; }
+.zyx_tv_notes { max-height: 460px; overflow-y: auto; }
+.zyx_tv_note {
+  margin-bottom: 12px;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-left: 4px solid #5eead4;
+  border-radius: 12px;
+  background: rgba(7, 11, 26, 0.4);
+}
+.zyx_tv_note_head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.zyx_tv_note_time {
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgba(94, 234, 212, 0.16);
+  color: var(--zyx_accent);
+  font-family: Consolas, monospace;
+  font-size: 12px;
+  cursor: pointer;
+}
+.zyx_tv_note_time:hover { background: rgba(94, 234, 212, 0.32); }
+.zyx_tv_note_spot { color: var(--zyx_text); font-size: 15px; font-weight: 700; }
+.zyx_tv_note p { margin: 5px 0; font-size: 12px; line-height: 1.7; color: var(--zyx_muted); }
+.zyx_tv_note p strong { color: #a5b4fc; }
+.zyx_tv_placeholder { padding: 28px 10px; color: var(--zyx_muted); font-size: 13px; text-align: center; }
+
+/* 字幕 */
+.zyx_tv_cues { max-height: 200px; overflow-y: auto; padding: 8px 12px; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; background: rgba(7,11,26,0.3); }
+.zyx_tv_cue { display: flex; gap: 12px; padding: 6px 2px; border-bottom: 1px dashed rgba(255,255,255,0.08); font-size: 12px; }
+.zyx_tv_cue:last-child { border-bottom: 0; }
+.zyx_tv_cue_time { flex: 0 0 118px; color: var(--zyx_accent); font-family: Consolas, monospace; font-size: 11px; cursor: pointer; }
+.zyx_tv_cue_text { color: var(--zyx_muted); }
+.zyx_tv_hidden { display: none; }
+
+@media (max-width: 1000px) {
+  .zyx_tv_layout { grid-template-columns: 1fr; }
+}

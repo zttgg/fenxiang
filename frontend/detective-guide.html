@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 | 时间：2026-11-30 | 大模型：deepseek-flash
+
+【页面说明】
+  「AI 迷雾侦探社 · 跟做手册」：给其他同学照着一步步复刻的教程页。
+  按课堂示例页的顺序组织：0 架构 → 1 领 Key → 2 最小闭环 → 3 加创新
+  → 4 换平台 → 5 排错 → 6 验收与任务 → 7 发布与演示。
+  本页是纯静态页面，不调用后端接口；成品演示页是 detective.html。
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI 迷雾侦探社跟做手册：按 0 架构、1 领 Key、2 最小闭环、3 加创新、4 换平台、5 排错、6 验收的顺序，一步步复刻 LLM 互动推理游戏">
+  <title>AI 迷雾侦探社 · 跟做手册 | 赵雨欣</title>
+  <link rel="stylesheet" href="css/zyx_style.css">
+  <link rel="stylesheet" href="css/zyx_detective_guide.css?v=2">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <div id="zyx_guide_progress" class="zyx_guide_progress" aria-hidden="true"></div>
+
+  <header class="zyx_topbar zyx_guide_topbar">
+    <div class="zyx_topbar_inner">
+      <a class="zyx_topbar_brand" href="index.html"><span class="zyx_topbar_dot"></span>CASE FILE / 跟做手册</a>
+      <nav class="zyx_topbar_nav" aria-label="站内导航">
+        <a href="index.html">首页</a>
+        <a href="detective.html">成品 Demo</a>
+        <a href="detective-guide.html" class="zyx_topbar_active">跟做手册</a>
+        <a href="test.html">接口测试</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="zyx_guide_layout">
+    <!-- ==================== 左侧目录 ==================== -->
+    <aside class="zyx_guide_toc" aria-label="跟做目录">
+      <h2 class="zyx_guide_toc_title">跟做目录</h2>
+      <ol>
+        <li><a href="#zyx_guide_sec_00"><span>00</span>先看懂全局</a></li>
+        <li><a href="#zyx_guide_sec_01"><span>01</span>领一把免费 Key</a></li>
+        <li><a href="#zyx_guide_sec_02"><span>02</span>最小可跑闭环</a></li>
+        <li><a href="#zyx_guide_sec_03"><span>03</span>加创新玩法</a></li>
+        <li><a href="#zyx_guide_sec_04"><span>04</span>换平台只改三行</a></li>
+        <li><a href="#zyx_guide_sec_05"><span>05</span>报错速查表</a></li>
+        <li><a href="#zyx_guide_sec_06"><span>06</span>验收清单与任务</a></li>
+        <li><a href="#zyx_guide_sec_07"><span>07</span>发布与演示</a></li>
+      </ol>
+      <p class="zyx_guide_toc_note">按 00 → 07 的顺序做；每节末尾绿色框是验证标准。代码块右上角可以一键复制。</p>
+    </aside>
+
+    <!-- ==================== 右侧正文 ==================== -->
+    <main class="zyx_guide_content">
+      <!-- 顶部 -->
+      <section class="zyx_guide_hero">
+        <span class="zyx_guide_kicker">GROUP SHARE · FOLLOW ALONG</span>
+        <h1>AI 迷雾侦探社 · 跟做手册</h1>
+        <p class="zyx_guide_hero_lead">
+          照着这份手册，从 0 到 1 复刻一个「LLM 分饰多嫌疑人」的互动推理游戏：
+          玩家搜查现场、审问嫌疑人、出示证据，最后指认真凶；AI 写结案陈词，真相只藏在后端。
+          顺序和课堂示例页一致：先看懂架构，再领 Key，先做最小闭环，最后加创新。
+        </p>
+        <div class="zyx_guide_hero_meta">
+          <span>预计 60–90 分钟</span>
+          <span>难度 ★★☆</span>
+          <span>原生 HTML / CSS / JS</span>
+          <span>Express + 火山方舟豆包</span>
+          <span>端口按学号后三位改</span>
+        </div>
+        <div class="zyx_guide_hero_actions">
+          <a class="zyx_guide_btn zyx_guide_btn--primary" href="detective.html">打开成品页 →</a>
+          <button class="zyx_guide_btn zyx_guide_btn--ghost" type="button" data-zyx-guide-copy-target="#zyx_guide_master_prompt">复制整段提示词</button>
+          <button class="zyx_guide_btn zyx_guide_btn--ghost" type="button" data-zyx-guide-print>打印 / 导出 PDF</button>
+        </div>
+        <p class="zyx_guide_hero_order">跟做顺序：00 架构 → 01 领 Key → 02 最小闭环 → 03 加创新 → 04 换平台 → 05 排错 → 06 验收 → 07 发布</p>
+      </section>
+
+      <!-- 00 -->
+      <article class="zyx_guide_section" id="zyx_guide_sec_00">
+        <div class="zyx_guide_section_head">
+          <span class="zyx_guide_step_no">00</span>
+          <div>
+            <h2>先看懂全局：一句话讲清架构</h2>
+            <p class="zyx_guide_section_sub">动手前必须明白：Key 和真相都不能放在前端。</p>
+          </div>
+        </div>
+
+        <div class="zyx_guide_flow" aria-label="请求流程">
+          <span>你的网页<small>detective.html</small></span>
+          <i>→</i>
+          <span>你的后端<small>/api/detective/*</small></span>
+          <i>→</i>
+          <span>火山方舟<small>豆包大模型</small></span>
+          <i>→</i>
+          <span>答案返回<small>统一 JSON</small></span>
+        </div>
+
+        <p>
+          普通聊天机器人只把“问题”发给模型；这个项目多了一层：
+          <strong>案件真相、嫌疑人秘密、凶手是谁，只存在后端内存</strong>。
+          前端拿到的是公开档案，玩家搜到哪条线索，后端才返回哪条。
+        </p>
+
+        <div class="zyx_guide_callout zyx_guide_callout--why">
+          <strong>为什么不直接从网页调模型接口</strong>
+          请求里必须带 API Key，而网页代码是公开的，按 F12 就能看见。
+          Key 一旦放进前端，等于把家门钥匙贴在门上，别人可以拿去刷你的免费额度。
+          正确做法是：Key 只放在 <code>backend/.env</code>，前端只把问题发给自己的后端。
+        </div>
+
+        <div class="zyx_guide_callout zyx_guide_callout--warn">
+          <strong>三条红线</strong>
+          Key 不写进 AGENTS.md；<code>.env</code> 必须在 <code>.gitignore</code> 里；
+          不截图发到班级群。发给同学看时一律打码成 <code>sk-****</code> 或 <code>ark-****</code>。
+        </div>
+
+        <h3>这个项目的新意</h3>
+        <ul>
+          <li><strong>同一模型分饰多人</strong>：每个嫌疑人一套 system 人设，身份、秘密、是否凶手都不同。</li>
+          <li><strong>证据会改变回答</strong>：同一句话，出示不同线索，嫌疑人的反应完全不同。</li>
+          <li><strong>真相只在后端</strong>：前端拿不到 <code>solution</code>、<code>secret</code>、<code>isCulprit</code>。</li>
+          <li><strong>对错不由模型判</strong>：指认对错和评分由后端确定性计算，AI 只写结案陈词。</li>
+        </ul>
+
+        <h3>页面结构示意（非截图）</h3>
+        <div class="zyx_guide_wireframe" aria-label="页面结构示意">
+          <div>
+            <strong>左栏 · 现场</strong>
+            案件档案 · 搜查地点 · 线索板
+            <small>点地点拿线索，点线索选证据</small>
+          </div>
+          <div>
+            <strong>中栏 · 审讯室</strong>
+            嫌疑人切换 · 公开档案 · 多轮聊天 · 证据出示
+            <small>每个嫌疑人独立 messages</small>
+          </div>
+          <div>
+            <strong>右栏 · 行动</strong>
+            AI 提示 · 指认真凶 · 玩法说明
+            <small>指认后弹出结案陈词与评分</small>
+          </div>
+        </div>
+
+        <div class="zyx_guide_callout">
+          <strong>这份手册怎么用</strong>
+          按 00 → 07 的顺序做，每节先看“本节目标”，再照代码做，最后用绿色“验证”框检查。
+          手册给的是关键代码和验收标准；完整实现可以直接对照项目里的
+          <code>zyx_detective_controller.js</code>，也可以把下面的整段提示词发给 AI 生成，再按节验证。
+        </div>
+
+        <h3>整段提示词（可选捷径，可直接发给 AI 编程助手）</h3>
+        <p>如果你的 AI 助手支持一次生成多个文件，把下面这段整段发给它；记得先把姓名、学号、端口改成你自己的。</p>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre id="zyx_guide_master_prompt"><code>在当前项目中新增一个「AI 迷雾侦探社」互动推理游戏，要求：
+
+1. 后端 Node.js + Express，接口以 /api 为前缀，端口 8029（按你的学号后三位改，例如 8325），统一响应 { code, msg, data }。
+2. 新增 backend/controllers/zyx_detective_controller.js，实现：
+   - GET  /api/detective/demo        载入内置案件
+   - POST /api/detective/case        调用火山方舟豆包，JSON 输出生成案件；结构不合格或超时回退内置案件
+   - POST /api/detective/search      按地点返回尚未发现的线索
+   - POST /api/detective/interrogate 按嫌疑人注入 system 人设，支持多轮 messages 和 evidenceId
+   - POST /api/detective/hint        给一句不直接点名凶手的提示，模型失败时有确定性兜底
+   - POST /api/detective/accuse      后端确定性判定对错 + 评分 + AI 结案陈词
+3. 案件数据分「公开档案」和「完整真相」：前端只拿公开档案；
+   solution、每名嫌疑人的 secret、isCulprit、全部线索只存在后端 Map。
+4. 前端新增 detective.html、css/zyx_detective.css、js/zyx_detective.js：
+   - 开始页：内置案件 + AI 生成案件；
+   - 游戏页三栏：左栏案件档案/搜查地点/线索板，中栏嫌疑人审问 + 证据，右栏 AI 提示/指认/玩法；
+   - 线索点击选中后可出示；每个嫌疑人独立维护 messages，切换不串台；
+   - 结案弹窗展示对错、真凶、动机、手法、推理链、关键线索、评分段位、AI 结案陈词。
+5. 所有 CSS 类名、JS 变量/函数、数据库表与字段以 zyx_ 开头；
+   每个文件头部注释包含姓名、学号、时间、使用的大模型。
+6. 只用手写 HTML/CSS/原生 JS，禁止第三方前端库、框架和 CDN。
+7. 服务器返回的数据和错误信息打印到浏览器控制台。</code></pre>
+        </div>
+      </article>
+
+      <!-- 01 -->
+      <article class="zyx_guide_section" id="zyx_guide_sec_01">
+        <div class="zyx_guide_section_head">
+          <span class="zyx_guide_step_no">01</span>
+          <div>
+            <h2>第一步：领一把免费钥匙</h2>
+            <p class="zyx_guide_section_sub">本手册主讲火山方舟（豆包）；硅基流动、七牛同样可用，思路一样。</p>
+          </div>
+        </div>
+
+        <div class="zyx_guide_callout">
+          <strong>本节目标</strong>
+          拿到一个可用的免费 Key，写进 <code>backend/.env</code>，并用一个最小请求验证它真的能通。
+        </div>
+
+        <div class="zyx_guide_callout zyx_guide_callout--why">
+          <strong>选哪个平台</strong>
+          本项目的成品用火山方舟（豆包），因为它在中文对话、JSON 输出和免费额度上比较稳。
+          已经申请过硅基流动或七牛的同学不用重复注册，后面第 04 节会讲怎么换。
+          主流平台都兼容 OpenAI 的接口格式，换平台通常只改 <code>baseURL</code>、<code>model</code>、<code>apiKey</code> 三个值。
+        </div>
+
+        <p class="zyx_guide_section_sub">
+          平台入口：
+          <a href="https://console.volcengine.com/ark" target="_blank" rel="noopener">火山方舟控制台</a> ·
+          <a href="https://cloud.siliconflow.cn/" target="_blank" rel="noopener">硅基流动</a> ·
+          <a href="https://portal.qiniu.com/ai-inference/model" target="_blank" rel="noopener">七牛模型广场</a>
+        </p>
+
+        <ol class="zyx_guide_steps">
+          <li>
+            <strong>注册并实名认证</strong>：打开火山引擎方舟控制台，完成注册和实名认证；不认证通常拿不到免费额度。
+          </li>
+          <li>
+            <strong>领取免费额度</strong>：在方舟控制台查看是否有新用户赠送额度/模型试用；免费额度用完后按需购买。
+          </li>
+          <li>
+            <strong>创建 API Key</strong>：在“API Key 管理”里新建一个，起名如 <code>class</code>，立刻复制。
+            <div class="zyx_guide_callout zyx_guide_callout--warn">
+              <strong>只显示一次</strong>
+              Key 弹窗关掉后通常看不到原文。复制后先粘到 <code>backend/.env</code>，不要发群、不要截图。
+            </div>
+          </li>
+          <li>
+            <strong>确认模型/接入点 ID</strong>：本手册用 <code>doubao-seed-2-1-turbo-260628</code>。
+            如果你在控制台创建了推理接入点，就填你自己的 EP ID。
+          </li>
+          <li>
+            <strong>写进 <code>backend/.env</code></strong>：Key 不加引号、不留空格；换 Key 只改这一处，代码一行不动。
+            <div class="zyx_guide_code">
+              <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+              <pre><code>ARK_API_KEY=你的方舟Key
+ARK_BASE_URL=https://ark.cn-beijing.volces.com/api/v3
+ARK_EP_ID=doubao-seed-2-1-turbo-260628
+
+# 备用平台（第 04 节换平台时用）
+SILICONFLOW_API_KEY=
+SILICONFLOW_BASE_URL=https://api.siliconflow.cn/v1
+SILICONFLOW_MODEL=deepseek-ai/DeepSeek-V4-Flash
+
+QINIU_API_KEY=
+QINIU_BASE_URL=https://api.qnaigc.com/v1
+QINIU_MODEL=qwen/qwen3.8-flash-next</code></pre>
+            </div>
+            <div class="zyx_guide_callout zyx_guide_callout--warn">
+              <strong>安全线</strong>
+              <code>.env</code> 必须加入 <code>.gitignore</code>；不要把真实 Key 写进前端、AGENTS.md、接口文档或 Git 提交。
+            </div>
+          </li>
+        </ol>
+
+        <h3>先验一次 Key 通不通</h3>
+        <p>在 <code>backend/</code> 下新建一个临时文件 <code>check_key.js</code>，让它自己从 <code>.env</code> 读 Key，避免把 Key 拼进命令里。</p>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>// backend/check_key.js（验证完可以删掉）
+require('dotenv').config();
+
+const zyx_base = String(process.env.ARK_BASE_URL).replace(/\/$/, '');
+fetch(zyx_base + '/chat/completions', {
+  method: 'POST',
+  headers: {
+    Authorization: 'Bearer ' + process.env.ARK_API_KEY,
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({
+    model: process.env.ARK_EP_ID,
+    messages: [{ role: 'user', content: '你好，请用一句话介绍你自己' }],
+    thinking: { type: 'disabled' }
+  })
+})
+  .then(function (r) { return r.json(); })
+  .then(function (d) {
+    console.log(d.choices[0].message.content);
+  })
+  .catch(function (e) {
+    console.error('请求失败：', e.message);
+  });</code></pre>
+        </div>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>cd backend
+node check_key.js</code></pre>
+        </div>
+
+        <div class="zyx_guide_callout zyx_guide_callout--verify">
+          <strong>验证</strong>
+          终端打印出一句中文回答，说明 Key、BaseURL、模型 ID 都没问题。
+          如果报 401，先重新复制 Key；报 404，逐个字符核对 <code>ARK_BASE_URL</code> 和 <code>ARK_EP_ID</code>。
+        </div>
+      </article>
+
+      <!-- 02 -->
+      <article class="zyx_guide_section" id="zyx_guide_sec_02">
+        <div class="zyx_guide_section_head">
+          <span class="zyx_guide_step_no">02</span>
+          <div>
+            <h2>第二步：先做「内置案件 + 搜查 + 审问」最小闭环</h2>
+            <p class="zyx_guide_section_sub">先别急着让 AI 生成案件；把一局能玩的最小版本跑通。</p>
+          </div>
+        </div>
+
+        <div class="zyx_guide_callout">
+          <strong>本节目标</strong>
+          打开页面能载入内置案件、点地点拿线索、选嫌疑人问话；AI 能按人设回答。
+          这一步做完，项目就已经“能玩”了。
+        </div>
+
+        <div class="zyx_guide_table_wrap">
+          <table class="zyx_guide_table">
+            <thead>
+              <tr><th>五步</th><th>做什么</th><th>做完的标志</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>搭 Express 骨架：静态托管、统一响应、路由</td><td>8029 能打开首页</td></tr>
+              <tr><td>2</td><td>设计案件数据：公开档案 vs 服务端真相</td><td>前端拿不到 solution/secret</td></tr>
+              <tr><td>3</td><td>写 demo + search 接口</td><td>点地点能拿到一条线索</td></tr>
+              <tr><td>4</td><td>写 interrogate 接口 + system 人设</td><td>嫌疑人能按人设回答</td></tr>
+              <tr><td>5</td><td>写最小前端：三栏 + 聊天</td><td>浏览器里能搜、能问</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>2.1 搭 Express 骨架</h3>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>require('dotenv').config();
+
+const zyx_express = require('express');
+const zyx_cors = require('cors');
+const zyx_path = require('path');
+const zyx_routes = require('./routes/zyx_routes');
+
+const zyx_app = zyx_express();
+const zyx_port = 8029; // 改成你学号后三位，例如 8325
+
+zyx_app.use(zyx_cors());
+zyx_app.use(zyx_express.json({ limit: '8mb' }));
+zyx_app.use(zyx_express.urlencoded({ extended: true, limit: '8mb' }));
+zyx_app.use(zyx_express.static(zyx_path.join(__dirname, '..', 'frontend')));
+zyx_app.use('/api', zyx_routes);
+
+zyx_app.listen(zyx_port, () =&gt; {
+  console.log('zyx 后端服务已启动：http://localhost:' + zyx_port);
+});</code></pre>
+        </div>
+
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>// backend/utils/zyx_response.js
+function zyx_success(zyx_res, zyx_data = {}, zyx_msg = '操作成功') {
+  zyx_res.json({ code: 0, msg: zyx_msg, data: zyx_data });
+}
+
+function zyx_fail(zyx_res, zyx_msg = '操作失败', zyx_code = 1, zyx_data = {}) {
+  zyx_res.json({ code: zyx_code, msg: zyx_msg, data: zyx_data });
+}
+
+module.exports = { zyx_success, zyx_fail };</code></pre>
+        </div>
+
+        <div class="zyx_guide_callout zyx_guide_callout--warn">
+          <strong>顺序提醒</strong>
+          如果你还没创建 <code>zyx_detective_controller.js</code>，先不要在路由里 <code>require</code> 它，
+          否则服务起不来。可以先把路由文件留空，等控制器写完再挂上去。
+        </div>
+
+        <h3>2.2 设计案件数据：公开档案 vs 服务端真相</h3>
+        <p>一套案件至少包含：死者、地点、嫌疑人、线索、真相。注意：<strong>真相和秘密不能发给前端</strong>。</p>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>{
+  "title": "雨夜 · 第七排书架",
+  "victim": { "name": "周明远", "identity": "古籍修复师", "found": "倒在第七排书架旁……" },
+  "locations": [
+    { "id": "loc_ancient", "name": "古籍室", "desc": "四楼最里侧……" }
+  ],
+  "suspects": [
+    {
+      "id": "s_gu", "name": "顾言", "identity": "图书馆副馆长",
+      "personality": "温和、滴水不漏", "alibi": "21:00—21:30 在办公室开视频会",
+      "relation": "周明远的直属上级", "public": "主管古籍采购与借阅",
+      "secret": "三年前把真残卷掉包成高仿", "knows": ["办公室有一套四件黄铜书具"],
+      "isCulprit": true
+    }
+  ],
+  "clues": [
+    { "id": "c1", "location": "loc_ancient", "title": "黄铜书立", "detail": "底部沾着血迹……", "key": true }
+  ],
+  "solution": {
+    "culpritId": "s_gu", "motive": "……", "method": "……", "explanation": "……",
+    "keyClueIds": ["c1", "c2", "c4", "c5", "c8"]
+  }
+}</code></pre>
+        </div>
+        <p>后端保存完整案件，前端只拿公开档案：</p>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>function zyx_publicCase(zyx_case) {
+  return {
+    zyx_title: zyx_case.zyx_title,
+    zyx_time: zyx_case.zyx_time,
+    zyx_place: zyx_case.zyx_place,
+    zyx_intro: zyx_case.zyx_intro,
+    zyx_victim: zyx_case.zyx_victim,
+    zyx_locations: zyx_case.zyx_locations,
+    zyx_suspects: zyx_case.zyx_suspects.map(function (zyx_s) {
+      return {
+        zyx_id: zyx_s.zyx_id,
+        zyx_name: zyx_s.zyx_name,
+        zyx_identity: zyx_s.zyx_identity,
+        zyx_personality: zyx_s.zyx_personality,
+        zyx_alibi: zyx_s.zyx_alibi,
+        zyx_relation: zyx_s.zyx_relation,
+        zyx_public: zyx_s.zyx_public
+      };
+    }),
+    zyx_clueCount: zyx_case.zyx_clues.length
+  };
+}</code></pre>
+        </div>
+        <div class="zyx_guide_callout zyx_guide_callout--why">
+          <strong>为什么用服务端 Map</strong>
+          每次载入案件生成一个随机 <code>caseId</code>，完整案件存后端 <code>Map</code>，前端只拿
+          <code>caseId + 公开档案</code>。服务重启后旧案件失效，重新开局即可。
+          这样按 F12 也看不到凶手。
+        </div>
+
+        <h3>2.3 写 demo + search 接口</h3>
+        <p>控制器写好后，把路由挂到 <code>backend/routes/zyx_routes.js</code>：</p>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>const zyx_detectiveController = require('../controllers/zyx_detective_controller');
+
+zyx_router.get('/detective/demo', zyx_detectiveController.zyx_demoCase);
+zyx_router.post('/detective/search', zyx_detectiveController.zyx_searchLocation);
+zyx_router.post('/detective/interrogate', zyx_detectiveController.zyx_interrogate);</code></pre>
+        </div>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>// GET /api/detective/demo
+function zyx_demoCase(zyx_req, zyx_res) {
+  const zyx_case = zyx_builtinCase();
+  const zyx_caseId = zyx_storeCase(zyx_case);
+  zyx_success(zyx_res, {
+    zyx_caseId: zyx_caseId,
+    zyx_case: zyx_publicCase(zyx_case)
+  }, '内置案件加载成功');
+}
+
+// POST /api/detective/search
+function zyx_searchLocation(zyx_req, zyx_res) {
+  const zyx_body = zyx_req.body || {};
+  const zyx_case = zyx_caseStore.get(String(zyx_body.zyx_caseId || ''));
+  if (!zyx_case) {
+    return zyx_fail(zyx_res, '案件不存在或已过期', 404);
+  }
+  const zyx_locationId = String(zyx_body.zyx_locationId || '');
+  const zyx_foundIds = new Set(Array.isArray(zyx_body.zyx_foundClueIds)
+    ? zyx_body.zyx_foundClueIds.map(String)
+    : []);
+
+  const zyx_remaining = zyx_case.zyx_clues.filter(function (zyx_clue) {
+    return zyx_clue.zyx_location === zyx_locationId &amp;&amp; !zyx_foundIds.has(zyx_clue.zyx_id);
+  });
+  if (zyx_remaining.length === 0) {
+    return zyx_success(zyx_res, { zyx_empty: true, zyx_narration: '没有新的线索。' }, '没有新的线索');
+  }
+  const zyx_clue = zyx_remaining[0];
+  zyx_success(zyx_res, {
+    zyx_clue: {
+      zyx_id: zyx_clue.zyx_id,
+      zyx_title: zyx_clue.zyx_title,
+      zyx_detail: zyx_clue.zyx_detail,
+      zyx_scene: zyx_clue.zyx_scene
+    },
+    zyx_narration: zyx_clue.zyx_scene,
+    zyx_remainingCount: zyx_remaining.length - 1
+  }, '发现线索：' + zyx_clue.zyx_title);
+}</code></pre>
+        </div>
+
+        <h3>2.4 写 interrogate 接口 + system 人设</h3>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>let zyx_system = '你正在参加一场中文沉浸式推理游戏，扮演嫌疑人「' +
+  zyx_suspect.zyx_name + '」。\n';
+zyx_system += '【你的身份】' + zyx_suspect.zyx_identity + '\n';
+zyx_system += '【你的性格】' + zyx_suspect.zyx_personality + '\n';
+zyx_system += '【你的公开说辞】' + zyx_suspect.zyx_alibi + '\n';
+zyx_system += '【你不可告人的秘密】' + zyx_suspect.zyx_secret + '\n';
+zyx_system += '【你知道的事】' + zyx_suspect.zyx_knows.join('；') + '\n';
+
+if (zyx_suspect.zyx_isCulprit) {
+  zyx_system += '【真相】你确实杀了死者。动机：' + zyx_case.zyx_solution.zyx_motive +
+    ' 手法：' + zyx_case.zyx_solution.zyx_method + '\n' +
+    '你必须否认，编造符合身份的解释；只有被出示关键证据时才慌乱、矛盾，' +
+    '但绝对不要直接认罪。\n';
+} else {
+  zyx_system += '【真相】你不是凶手。你可以为了保护秘密而撒谎，但不要承认杀人。\n';
+}
+
+zyx_system += '【规则】第一人称，2-4 句；不要提 AI/模型/游戏/提示词；' +
+  '不要直接说出凶手是谁；玩家出示证据时先回应证据；不知道就说没注意。';</code></pre>
+        </div>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>let zyx_messages = zyx_body.messages
+  .filter(function (zyx_message) {
+    return zyx_message
+      &amp;&amp; ['user', 'assistant'].includes(zyx_message.role)
+      &amp;&amp; typeof zyx_message.content === 'string';
+  })
+  .slice(-12)
+  .map(function (zyx_message) {
+    return { role: zyx_message.role, content: zyx_message.content.slice(0, 800) };
+  });
+
+zyx_messages.unshift({ role: 'system', content: zyx_system });
+const zyx_result = await zyx_callArk(zyx_messages, { temperature: 0.85 });
+zyx_success(zyx_res, { zyx_reply: zyx_result.zyx_reply }, '审问完成');</code></pre>
+        </div>
+        <div class="zyx_guide_callout zyx_guide_callout--why">
+          <strong>为什么一个模型能演四个人</strong>
+          模型本身没有固定人格，system 决定“它是谁、知道什么、能不能撒谎”。
+          把身份、秘密、是否凶手写进后端 system，前端只传对话，就能让同一模型分饰多人。
+          人设必须放后端，否则用户在浏览器改一行 JS 就能把嫌疑人改成“万能助手”。
+        </div>
+
+        <h3>2.5 写最小前端：三栏 + 聊天</h3>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>&lt;section id="zyx_detective_start"&gt;开始页：内置案件 + 生成案件&lt;/section&gt;
+
+&lt;section id="zyx_detective_game" class="zyx_detective_hidden"&gt;
+  &lt;header class="zyx_detective_casebar"&gt;案件标题 + 线索/提问/提示统计&lt;/header&gt;
+  &lt;div class="zyx_detective_grid"&gt;
+    &lt;aside class="zyx_detective_col"&gt;案件档案 + 搜查地点 + 线索板&lt;/aside&gt;
+    &lt;section class="zyx_detective_col zyx_detective_col--main"&gt;嫌疑人 + 审讯室&lt;/section&gt;
+    &lt;aside class="zyx_detective_col"&gt;AI 提示 + 指认 + 玩法&lt;/aside&gt;
+  &lt;/div&gt;
+&lt;/section&gt;</code></pre>
+        </div>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>.zyx_detective_grid {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.82fr) minmax(420px, 1.5fr) minmax(250px, 0.78fr);
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .zyx_detective_grid {
+    grid-template-columns: 1fr;
+  }
+}</code></pre>
+        </div>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>async function zyx_post(zyx_url, zyx_payload) {
+  const zyx_response = await fetch(zyx_url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(zyx_payload)
+  });
+  const zyx_json = await zyx_response.json();
+  console.log('[zyx][detective]', zyx_url, zyx_json);
+  if (zyx_json.code !== 0) {
+    throw new Error(zyx_json.msg || '请求失败');
+  }
+  return zyx_json.data;
+}</code></pre>
+        </div>
+
+        <div class="zyx_guide_callout zyx_guide_callout--verify">
+          <strong>验证</strong>
+          打开 <code>detective.html</code>，点「开始调查」；搜查「古籍室」拿到「黄铜书立」；
+          选「顾言」问“21:15 你在哪里？”，他能按副馆长的人设回答。
+          做到这里，最小闭环就通了。
+        </div>
+      </article>
+
+      <!-- 03 -->
+      <article class="zyx_guide_section" id="zyx_guide_sec_03">
+        <div class="zyx_guide_section_head">
+          <span class="zyx_guide_step_no">03</span>
+          <div>
+            <h2>第三步：加「AI 生成案件 + 证据 + 指认评分」</h2>
+            <p class="zyx_guide_section_sub">最小闭环能玩之后，再加真正的创新点。</p>
+          </div>
+        </div>
+
+        <div class="zyx_guide_callout">
+          <strong>本节目标</strong>
+          让 AI 现场生成新案件；玩家能出示证据逼问；指认后得到确定性评分和 AI 结案陈词。
+        </div>
+
+        <h3>3.1 AI 生成案件：JSON 输出 + 后端校验 + 兜底</h3>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>const zyx_system = '你是一名中文悬疑推理游戏设计师。请设计一个原创、可推理的短篇案件，' +
+  '只输出一个严格的 JSON 对象，不要解释或 Markdown。' +
+  'JSON 结构：{"title":"...","victim":{"name":"...","identity":"...","found":"..."},' +
+  '"locations":[{"id":"loc_1","name":"...","desc":"..."}],' +
+  '"suspects":[{"id":"s_1","name":"...","identity":"...","personality":"...","alibi":"...",' +
+  '"relation":"...","public":"...","secret":"...","knows":["..."],"isCulprit":true}],' +
+  '"clues":[{"id":"c_1","location":"loc_1","title":"...","detail":"...","key":true}],' +
+  '"solution":{"culpritId":"s_x","motive":"...","method":"...","explanation":"...",' +
+  '"keyClueIds":["c_1","c_2","c_3"]}}。' +
+  '要求：3 到 4 名嫌疑人，恰好 1 名凶手；4 到 6 个地点；6 到 9 条线索，至少 3 条关键线索指向凶手；' +
+  '每名嫌疑人都有秘密和动机；线索能支撑唯一结论；不要真实人名或机构。';</code></pre>
+        </div>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>async function zyx_callArk(zyx_messages, zyx_options = {}) {
+  const zyx_base = String(process.env.ARK_BASE_URL || 'https://ark.cn-beijing.volces.com/api/v3').replace(/\/$/, '');
+  const zyx_payload = {
+    model: process.env.ARK_EP_ID || 'doubao-seed-2-1-turbo-260628',
+    messages: zyx_messages,
+    thinking: { type: 'disabled' },
+    temperature: zyx_options.temperature || 0.9,
+    max_tokens: zyx_options.maxTokens || 3000,
+    stream: false
+  };
+  if (zyx_options.jsonMode) {
+    zyx_payload.response_format = { type: 'json_object' };
+  }
+  const zyx_upstream = await fetch(zyx_base + '/chat/completions', {
+    method: 'POST',
+    headers: {
+      Authorization: 'Bearer ' + process.env.ARK_API_KEY,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(zyx_payload)
+  });
+  const zyx_data = await zyx_upstream.json();
+  if (!zyx_upstream.ok) {
+    throw new Error(zyx_data.error ? zyx_data.error.message : 'HTTP ' + zyx_upstream.status);
+  }
+  const zyx_choice = zyx_data.choices &amp;&amp; zyx_data.choices[0];
+  return {
+    zyx_reply: (zyx_choice &amp;&amp; zyx_choice.message &amp;&amp; zyx_choice.message.content) || '',
+    zyx_model: zyx_data.model,
+    zyx_usage: zyx_data.usage || {}
+  };
+}</code></pre>
+        </div>
+        <p>解析时先剥掉可能的 <code>```json</code> 代码块，再校验：嫌疑人数 ≥ 3、地点数 ≥ 3、线索数 ≥ 5；<code>culpritId</code> 必须能在嫌疑人里找到。不合格或超时就回退内置案件。</p>
+        <div class="zyx_guide_callout zyx_guide_callout--warn">
+          <strong>课堂保险</strong>
+          生成失败、超时、JSON 不合格时，不要给用户白屏；直接返回内置案件，并在
+          <code>zyx_notice</code> 里说明“已切换为内置案件”。
+        </div>
+
+        <h3>3.2 证据出示：同一句话，加证据后回答变了</h3>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>const zyx_evidenceId = String(zyx_body.zyx_evidenceId || '');
+if (zyx_evidenceId) {
+  const zyx_evidence = zyx_case.zyx_clues.find(function (z) {
+    return z.zyx_id === zyx_evidenceId;
+  });
+  if (zyx_evidence) {
+    zyx_messages[zyx_messages.length - 1].content =
+      '【你出示了证据：' + zyx_evidence.zyx_title + '——' + zyx_evidence.zyx_detail + '】\n\n' +
+      zyx_messages[zyx_messages.length - 1].content;
+  }
+}</code></pre>
+        </div>
+        <p>前端点线索选中，发问时把 <code>zyx_evidenceId</code> 一起发给后端；成功后清空选中状态。</p>
+
+        <h3>3.3 AI 提示：不直接点名凶手</h3>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>const zyx_system = '你是一名推理游戏里的侦探助手，知道案件真相。' +
+  '请根据玩家已找到的线索，给一句 60 字以内的中文提示，帮助玩家推进推理，' +
+  '但不要直接说出凶手名字，也不要编造案件之外的新线索。语气像冷静的搭档。';
+
+const zyx_user = '案件：' + zyx_case.zyx_title + '\n' +
+  '玩家已找到的线索：' + zyx_foundClues.map(function (z) { return z.zyx_title; }).join('、') + '\n' +
+  '还没被发现的关键线索：' + zyx_missingKey.map(function (z) {
+    return z.zyx_title + '（在' + zyx_locationName(zyx_case, z.zyx_location) + '）';
+  }).join('；');</code></pre>
+        </div>
+        <p>模型失败时，后端按“还没找到的关键线索”算一句兜底提示，不让页面卡住。</p>
+
+        <h3>3.4 指认、评分与结案陈词</h3>
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>const zyx_correct = zyx_accusedId === zyx_case.zyx_solution.zyx_culpritId;
+const zyx_ratio = zyx_foundKey / (zyx_case.zyx_solution.zyx_keyClueIds.length || 1);
+
+let zyx_score;
+if (zyx_correct) {
+  zyx_score = 55 + Math.round(25 * zyx_ratio);
+  if (zyx_questionCount &lt;= 12) {
+    zyx_score += 10;
+  } else if (zyx_questionCount &lt;= 20) {
+    zyx_score += 5;
+  }
+  if (zyx_hintCount === 0) {
+    zyx_score += 10;
+  } else if (zyx_hintCount &lt;= 2) {
+    zyx_score += 5;
+  }
+} else {
+  zyx_score = Math.min(49, 15 + Math.round(15 * zyx_ratio));
+}
+
+const zyx_rank = zyx_score &gt;= 90 ? 'S'
+  : zyx_score &gt;= 80 ? 'A'
+  : zyx_score &gt;= 65 ? 'B'
+  : zyx_score &gt;= 50 ? 'C'
+  : 'D';</code></pre>
+        </div>
+        <div class="zyx_guide_callout zyx_guide_callout--why">
+          <strong>为什么不让模型判对错</strong>
+          模型可能被玩家的话术带偏，也可能“心软”改判。对错由
+          <code>accusedId === solution.culpritId</code> 一行代码决定，AI 只写 150–220 字结案陈词，结果稳定可复现。
+        </div>
+
+        <h3>3.5 前端补全：证据条 + 生成案件 + 结案弹窗</h3>
+        <ul>
+          <li><strong>证据条</strong>：选中线索后，输入框上方显示“将出示：xxx”，可取消。</li>
+          <li><strong>生成案件卡</strong>：输入主题和难度，点“生成新案件”，等待时显示遮罩。</li>
+          <li><strong>结案弹窗</strong>：展示对错、真凶、动机、手法、推理链、关键线索、分数、段位、AI 陈词。</li>
+          <li><strong>状态锁</strong>：请求中禁用按钮；指认后禁用再次指认；换一局时清空所有状态。</li>
+        </ul>
+
+        <div class="zyx_guide_callout zyx_guide_callout--verify">
+          <strong>验证</strong>
+          点「换一局」输入“民国上海”能生成新案件；审问时出示黄铜书立，嫌疑人回答明显针对证据；
+          指认顾言弹出结案弹窗，找到 5 条关键线索、少提问少提示时可得 <code>100 / S</code>。
+        </div>
+      </article>
+
+      <!-- 04 -->
+      <article class="zyx_guide_section" id="zyx_guide_sec_04">
+        <div class="zyx_guide_section_head">
+          <span class="zyx_guide_step_no">04</span>
+          <div>
+            <h2>第四步：换平台只改三行</h2>
+            <p class="zyx_guide_section_sub">体会 OpenAI 兼容接口的好处，也注意方舟特有的参数。</p>
+          </div>
+        </div>
+
+        <div class="zyx_guide_callout">
+          <strong>本节目标</strong>
+          把同一个侦探游戏从火山方舟换到硅基流动或七牛，接口路径和前端代码不变。
+        </div>
+
+        <div class="zyx_guide_table_wrap">
+          <table class="zyx_guide_table">
+            <thead>
+              <tr><th>平台</th><th>baseURL</th><th>model 示例</th><th>Key 变量</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>火山方舟</td><td><code>https://ark.cn-beijing.volces.com/api/v3</code></td><td><code>doubao-seed-2-1-turbo-260628</code></td><td><code>ARK_API_KEY</code></td></tr>
+              <tr><td>硅基流动</td><td><code>https://api.siliconflow.cn/v1</code></td><td><code>deepseek-ai/DeepSeek-V4-Flash</code></td><td><code>SILICONFLOW_API_KEY</code></td></tr>
+              <tr><td>七牛</td><td><code>https://api.qnaigc.com/v1</code></td><td><code>qwen/qwen3.8-flash-next</code></td><td><code>QINIU_API_KEY</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="zyx_guide_code">
+          <button class="zyx_guide_copy" type="button" data-zyx-guide-copy>复制</button>
+          <pre><code>// 之前（火山方舟）
+baseURL = 'https://ark.cn-beijing.volces.com/api/v3';
+model   = 'doubao-seed-2-1-turbo-260628';
+// apiKey = process.env.ARK_API_KEY
+
+// 现在（硅基流动）
+baseURL = 'https://api.siliconflow.cn/v1';
+model   = 'deepseek-ai/DeepSeek-V4-Flash';
+// apiKey = process.env.SILICONFLOW_API_KEY</code></pre>
+        </div>
+
+        <div class="zyx_guide_callout zyx_guide_callout--warn">
+          <strong>方舟特有的 thinking</strong>
+          本项目的 <code>zyx_callArk</code> 为了提速加了 <code>thinking: { type: 'disabled' }</code>，
+          这是豆包 seed 系列的参数。换到其他平台时，如果接口报“未知参数”，把这行删掉即可。
+          <code>response_format: json_object</code> 也不是所有模型都支持；不支持时去掉它，
+          保留“输出 JSON”的 prompt，后端仍然能剥代码块解析。
+        </div>
+
+        <p>
+          想做得更工程化，可以在控制器里加一个 <code>provider</code> 参数：
+          根据 <code>ark</code> / <code>siliconflow</code> / <code>qiniu</code> 读取不同的
+          Key、BaseURL 和 model，并且只对 <code>ark</code> 加 <code>thinking</code>。
+          前端加一个下拉框，就能现场演示热切换。
+        </p>
+
+        <div class="zyx_guide_callout zyx_guide_callout--verify">
+          <strong>验证</strong>
+          换成硅基流动的 Key 和模型，重启后端；打开成品页问一次嫌疑人，能正常返回回答；
+          前端代码一行没改。再把 <code>baseURL</code> 末尾的 <code>/v1</code> 删掉试一次，
+          看到 404 后加回来——这样你就知道 404 该查哪里了。
+        </div>
+      </article>
+
+      <!-- 05 -->
+      <article class="zyx_guide_section" id="zyx_guide_sec_05">
+        <div class="zyx_guide_section_head">
+          <span class="zyx_guide_step_no">05</span>
+          <div>
+            <h2>报错速查表：先看状态码再改代码</h2>
+            <p class="zyx_guide_section_sub">90% 的问题都在这里。</p>
+          </div>
+        </div>
+
+        <div class="zyx_guide_table_wrap">
+          <table class="zyx_guide_table">
+            <thead>
+              <tr><th>现象</th><th>真正的原因</th><th>怎么解决</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>401</td><td>Key 错了、少写了 Bearer，或复制时带了空格换行</td><td>重新复制 Key；请求头写成 <code>Authorization: Bearer sk-xxx</code></td></tr>
+              <tr><td>402 / 余额不足</td><td>没领认证奖励券，或免费额度用完</td><td>回第 01 节领券；或换另一个平台先用着</td></tr>
+              <tr><td>404</td><td>模型名写错，或 baseURL 少了 /v1</td><td>对照平台文档逐个字符核对 model 与 baseURL</td></tr>
+              <tr><td>429</td><td>请求太频繁，触发限流</td><td>加几百毫秒延迟，或减少连续点击</td></tr>
+              <tr><td>一直“正在思考”</td><td>豆包默认开启深度思考</td><td>请求体加 <code>thinking: { type: 'disabled' }</code></td></tr>
+              <tr><td><code>must contain the word 'json'</code></td><td>开了 json_object，但 messages 里没有“json”字样</td><td>system 里明确写“输出 JSON 对象”</td></tr>
+              <tr><td>JSON 解析失败</td><td>模型把结果包在 Markdown 代码块里</td><td>用正则先剥离 <code>```json</code> 再 <code>JSON.parse</code></td></tr>
+              <tr><td>404 案件不存在</td><td>后端重启，内存 Map 清空</td><td>重新点「开始调查」或「生成新案件」</td></tr>
+              <tr><td>CORS 报错</td><td>前端直接请求了模型接口，或后端没开 cors</td><td>改走自己的后端 <code>/api</code>；后端 <code>app.use(cors())</code></td></tr>
+              <tr><td>端口被占用</td><td>8029 已有进程</td><td><code>netstat -ano | findstr :8029</code> 找 PID，再 <code>taskkill /PID xxx /F</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="zyx_guide_callout zyx_guide_callout--why">
+          <strong>排错顺序</strong>
+          先跑 <code>check_key.js</code> 测 Key → 再用 Node/curl 测自己的后端接口 → 最后看前端。
+          从里往外查，比在页面里瞎改快得多。
+        </div>
+
+        <div class="zyx_guide_callout zyx_guide_callout--warn">
+          <strong>答辩前必查</strong>
+          不要把真实 Key 截图、写进 PPT、提交到 Git；演示前把 <code>.env</code> 里的 Key 遮住。
+        </div>
+      </article>
+
+      <!-- 06 -->
+      <article class="zyx_guide_section" id="zyx_guide_sec_06">
+        <div class="zyx_guide_section_head">
+          <span class="zyx_guide_step_no">06</span>
+          <div>
+            <h2>验收清单与课堂任务</h2>
+            <p class="zyx_guide_section_sub">能跑 + 能讲清，才算完成。</p>
+          </div>
+        </div>
+
+        <h3>验收清单（逐项打勾）</h3>
+        <div class="zyx_guide_checklist">
+          <label><input type="checkbox" data-zyx-guide-check> Key 只出现在 <code>backend/.env</code>，前端源码、AGENTS.md、Git 里都搜不到</label>
+          <label><input type="checkbox" data-zyx-guide-check> 终端跑 <code>check_key.js</code> 能返回中文回答</label>
+          <label><input type="checkbox" data-zyx-guide-check> 页面能载入内置案件，三栏布局正常</label>
+          <label><input type="checkbox" data-zyx-guide-check> 搜查古籍室能拿到「黄铜书立」</label>
+          <label><input type="checkbox" data-zyx-guide-check> 切换嫌疑人时聊天记录不串台</label>
+          <label><input type="checkbox" data-zyx-guide-check> 点线索选中后，输入框上方出现“将出示”</label>
+          <label><input type="checkbox" data-zyx-guide-check> 出示证据后，嫌疑人回复明显针对证据</label>
+          <label><input type="checkbox" data-zyx-guide-check> 点「给我一句提示」能返回不剧透的话</label>
+          <label><input type="checkbox" data-zyx-guide-check> 指认顾言弹出结案弹窗，分数/段位正常</label>
+          <label><input type="checkbox" data-zyx-guide-check> 故意把 Key 改错一位，页面能给出“Key 无效”之类的友好提示，而不是白屏</label>
+        </div>
+        <p id="zyx_guide_check_progress" class="zyx_guide_check_progress">已完成 0/10</p>
+
+        <h3>课堂任务</h3>
+        <div class="zyx_guide_tasks">
+          <div class="zyx_guide_task">
+            <span class="zyx_guide_task_stars">⭐</span>
+            <h3>任务一：把 Key 藏好</h3>
+            <p><strong>安全规范</strong></p>
+            <p>检查你的项目：<code>.env</code> 是否在 <code>.gitignore</code> 中；前端代码里是否残留 Key；
+              把 Key 截图打码后再放进作业文档。列出你找到的 3 处“可能泄露 Key 的地方”。</p>
+          </div>
+          <div class="zyx_guide_task">
+            <span class="zyx_guide_task_stars">⭐⭐</span>
+            <h3>任务二：改造一个嫌疑人</h3>
+            <p><strong>提示词工程</strong></p>
+            <p>把某个嫌疑人的身份、秘密、说话风格换掉（例如把副馆长改成“民国报社主编”），
+              写出新的 system 提示词；测试 5 个问题（3 个该答、2 个该狡辩/回避），
+              并解释为什么这样写能“管住”模型。</p>
+          </div>
+          <div class="zyx_guide_task">
+            <span class="zyx_guide_task_stars">⭐⭐⭐</span>
+            <h3>任务三：多平台热切换 + 答辩</h3>
+            <p><strong>工程思维</strong></p>
+            <p>让页面支持在“火山方舟 / 硅基流动 / 七牛”之间切换（后端读配置即可，前端加一个下拉框），
+              并现场演示切换后照常审问。答辩三问：</p>
+            <ul>
+              <li>为什么 Key 不能放前端？</li>
+              <li>为什么案件真相不能放前端？</li>
+              <li>换平台你改哪几个值？为什么只改这几个？</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="zyx_guide_callout zyx_guide_callout--why">
+          <strong>答辩三问的参考答法</strong>
+          ① Key 放前端等于公开钥匙，别人可以刷额度；只放后端 <code>.env</code>，前端走自己的代理接口。
+          ② 真相放前端，F12 就能看到凶手，游戏失去意义；真相存后端 Map，前端只拿公开档案。
+          ③ 主流平台兼容 OpenAI 格式，通常只改 <code>baseURL</code>、<code>model</code>、<code>apiKey</code>；
+          方舟特有的 <code>thinking</code> 等参数按平台文档增删。
+        </div>
+      </article>
+
+      <!-- 07 -->
+      <article class="zyx_guide_section" id="zyx_guide_sec_07">
+        <div class="zyx_guide_section_head">
+          <span class="zyx_guide_step_no">07</span>
+          <div>
+            <h2>发布与课堂演示</h2>
+            <p class="zyx_guide_section_sub">最后一步：让别人能打开、能照着做、能看懂你的亮点。</p>
+          </div>
+        </div>
+
+        <h3>发布方式</h3>
+        <ul>
+          <li><strong>课堂本地演示</strong>：<code>cd backend &amp;&amp; npm start</code>，打开
+            <code>http://localhost:8029/detective-guide.html</code>。</li>
+          <li><strong>局域网分享</strong>：同一 Wi-Fi 下，其他同学访问
+            <code>http://你的电脑IP:8029/detective.html</code>；需要放行 8029 端口。</li>
+          <li><strong>部署到 Node 托管平台</strong>：把 <code>backend/</code> 和 <code>frontend/</code> 一起部署，
+            保持 Express 同时托管静态页和 <code>/api</code>，这样前端相对路径 <code>/api</code> 不用改。</li>
+          <li><strong>只发布教程页</strong>：本页是纯静态 HTML，可以直接放到静态托管；但“成品 Demo”链接需要后端在线。</li>
+          <li><strong>导出 PDF</strong>：点右上角“打印 / 导出 PDF”，适合提交作业附件。</li>
+        </ul>
+
+        <div class="zyx_guide_callout zyx_guide_callout--warn">
+          <strong>发布前检查</strong>
+          <code>.env</code> 不在提交里；接口文档没有真实 Key；页面链接都是相对路径；文件名大小写一致。
+        </div>
+
+        <h3>8 分钟演示时间轴</h3>
+        <div class="zyx_guide_table_wrap">
+          <table class="zyx_guide_table">
+            <thead>
+              <tr><th>时间</th><th>做什么</th><th>说什么</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>0:00–0:40</td><td>打开成品页，展示开始页</td><td>“这不是知识库，是一个有秘密的角色推理游戏。”</td></tr>
+              <tr><td>0:40–1:40</td><td>搜查古籍室、办公室、监控室</td><td>“线索不是一次性给全，玩家搜到哪算哪。”</td></tr>
+              <tr><td>1:40–3:00</td><td>审问顾言，问 21:15 在哪</td><td>“他在按副馆长的人设狡辩，不是通用助手。”</td></tr>
+              <tr><td>3:00–4:00</td><td>出示黄铜书立，再追问</td><td>“同一句话，加证据后回答变了，这是状态和证据的作用。”</td></tr>
+              <tr><td>4:00–4:40</td><td>点 AI 提示</td><td>“提示不点名凶手，只给推进方向。”</td></tr>
+              <tr><td>4:40–5:40</td><td>指认顾言，展示结案弹窗</td><td>“对错和评分是后端算的，AI 只写结案陈词。”</td></tr>
+              <tr><td>5:40–7:00</td><td>换一局，生成“民国上海”</td><td>“案件 JSON 也是模型现场生成的。”</td></tr>
+              <tr><td>7:00–8:00</td><td>打开本手册，展示步骤和排错表</td><td>“其他同学可以照这份手册复刻。”</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="zyx_guide_callout zyx_guide_callout--verify">
+          <strong>最后验收</strong>
+          成品页能完整玩一局；跟做手册的每一步都能对应到文件；接口文档、数据库文档、提示词记录都已追加；
+          <code>.env</code> 没有进 Git。
+        </div>
+      </article>
+
+      <footer class="zyx_guide_footer">
+        <p>大连东软信息学院 · 赵雨欣（24001011029） · 2026-11-30</p>
+        <p><a href="index.html">返回项目首页</a> · <a href="detective.html">打开成品 Demo</a></p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="js/zyx_detective_guide.js?v=2"></script>
+</body>
+</html>

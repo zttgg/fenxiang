@@ -1,0 +1,159 @@
+/*
+姓名：赵雨欣 | 学号：24001011029 | 时间：2026-11-26 | 大模型：Tencent Hunyuan Hy
+
+AI 错题整理复盘助手专属样式：
+左侧输入表单 + 右侧四块结构化结果卡片，颜色区分四类产出。
+顶部留 88px 避开固定导航（zyx_topbar 高 64px）。
+*/
+
+.zyx_mistake_layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 24px;
+  max-width: 1280px;
+  min-height: 100vh;
+  margin: 0 auto;
+  /* 顶部固定导航高 64px，留 88px 才能让标题完整露出 */
+  padding: 88px 32px 48px;
+}
+
+.zyx_mistake_intro { min-width: 0; }
+
+.zyx_mistake_form_card {
+  margin-top: 22px;
+  padding: 22px 24px 24px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 20px;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+  backdrop-filter: blur(12px);
+}
+.zyx_mistake_form_card h2 { margin: 0 0 16px; font-size: 17px; }
+.zyx_mistake_form_card label { display: block; margin: 12px 0 6px; color: var(--zyx_muted); font-size: 12px; }
+
+.zyx_mistake_select,
+.zyx_mistake_textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  outline: none;
+  background: rgba(7, 11, 26, 0.5);
+  color: var(--zyx_text);
+  font-size: 14px;
+  font-family: inherit;
+}
+.zyx_mistake_textarea { resize: vertical; line-height: 1.7; }
+.zyx_mistake_select:focus,
+.zyx_mistake_textarea:focus { border-color: var(--zyx_accent); }
+.zyx_mistake_select option { background: #0b1226; color: #fff; }
+
+.zyx_mistake_form_card .zyx_chat_send,
+.zyx_mistake_form_card .zyx_chat_mode_btn {
+  width: 100%;
+  margin-top: 14px;
+}
+
+.zyx_mistake_example {
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--zyx_muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+.zyx_mistake_example:hover { border-color: var(--zyx_accent); color: var(--zyx_accent); }
+
+/* 文字 / 视频 模式切换 */
+.zyx_mistake_tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+.zyx_mistake_tab {
+  flex: 1;
+  padding: 9px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--zyx_muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+.zyx_mistake_tab--active { border-color: var(--zyx_accent); background: rgba(94, 234, 212, 0.14); color: var(--zyx_accent); font-weight: 700; }
+
+.zyx_mistake_hint { margin: 8px 0; color: var(--zyx_muted); font-size: 12px; line-height: 1.7; }
+.zyx_mistake_form_card input[type=file] { width: 100%; margin-top: 4px; color: var(--zyx_muted); font-size: 12px; }
+.zyx_mistake_hidden { display: none; }
+
+/* 视频分析结果元信息 */
+.zyx_mistake_video_meta {
+  margin-bottom: 16px;
+  padding: 14px 18px;
+  border: 1px solid rgba(129, 140, 248, 0.35);
+  border-radius: 14px;
+  background: rgba(129, 140, 248, 0.08);
+}
+.zyx_mistake_meta_label { color: #a5b4fc; font-size: 11px; letter-spacing: 1px; }
+.zyx_mistake_video_meta p { margin: 6px 0 10px; color: var(--zyx_text); font-size: 14px; line-height: 1.7; }
+.zyx_mistake_time_badge { display: inline-block; padding: 4px 12px; border-radius: 999px; background: rgba(94, 234, 212, 0.16); color: var(--zyx_accent); font-size: 12px; }
+.zyx_mistake_time_badge strong { font-family: Consolas, monospace; }
+
+/* 右侧结果区 */
+.zyx_mistake_result { min-width: 0; }
+.zyx_mistake_result_head { margin-bottom: 18px; }
+.zyx_mistake_result_head h2 { font-size: 20px; margin-bottom: 4px; }
+.zyx_mistake_result_head p { color: var(--zyx_muted); font-size: 12px; }
+
+.zyx_mistake_card {
+  margin-bottom: 14px;
+  padding: 16px 20px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-left-width: 4px;
+  border-radius: 14px;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+  backdrop-filter: blur(10px);
+}
+.zyx_mistake_card h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 15px; }
+.zyx_mistake_card_no {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px; height: 26px;
+  border-radius: 8px;
+  font-family: Consolas, monospace;
+  font-size: 12px;
+}
+.zyx_mistake_card_body { color: var(--zyx_text); font-size: 14px; line-height: 1.85; white-space: pre-wrap; word-break: break-word; }
+.zyx_mistake_empty { color: var(--zyx_muted); font-size: 13px; }
+
+.zyx_mistake_card--knowledge { border-left-color: #5eead4; }
+.zyx_mistake_card--knowledge .zyx_mistake_card_no { background: rgba(94, 234, 212, 0.16); color: #5eead4; }
+.zyx_mistake_card--cause { border-left-color: #fbbf24; }
+.zyx_mistake_card--cause .zyx_mistake_card_no { background: rgba(251, 191, 36, 0.16); color: #fbbf24; }
+.zyx_mistake_card--solution { border-left-color: #a5b4fc; }
+.zyx_mistake_card--solution .zyx_mistake_card_no { background: rgba(165, 180, 252, 0.16); color: #a5b4fc; }
+.zyx_mistake_card--reminder { border-left-color: #f472b6; }
+.zyx_mistake_card--reminder .zyx_mistake_card_no { background: rgba(244, 114, 182, 0.16); color: #f472b6; }
+
+.zyx_mistake_followup {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.zyx_mistake_followup label { display: block; margin-bottom: 8px; color: var(--zyx_muted); font-size: 12px; }
+.zyx_mistake_followup_row { display: flex; gap: 8px; }
+.zyx_mistake_followup_row input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  outline: none;
+  background: rgba(7, 11, 26, 0.5);
+  color: var(--zyx_text);
+  font-size: 13px;
+  font-family: inherit;
+}
+.zyx_mistake_followup_row input:focus { border-color: var(--zyx_accent); }
+.zyx_mistake_followup_row button { white-space: nowrap; }
+
+@media (max-width: 900px) {
+  .zyx_mistake_layout { grid-template-columns: 1fr; padding: 88px 18px 40px; }
+}

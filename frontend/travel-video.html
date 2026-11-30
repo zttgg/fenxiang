@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<!--
+姓名：赵雨欣 | 学号：24001011029 | 时间：2026-11-26 | 大模型：Tencent Hunyuan Hy
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI 旅行视频分析师 - 识别视频画面景象，结合字幕生成带时间点的旅行笔记">
+  <title>AI 旅行视频分析师 | 赵雨欣</title>
+  <link rel="stylesheet" href="css/zyx_style.css">
+  <link rel="stylesheet" href="css/zyx_travel_video.css?v=3">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <canvas id="zyx_canvas" aria-hidden="true"></canvas>
+
+  <header class="zyx_topbar">
+    <div class="zyx_topbar_inner">
+      <a class="zyx_topbar_brand" href="index.html"><span class="zyx_topbar_dot"></span>TECH NEWS</a>
+      <nav class="zyx_topbar_nav" aria-label="站内导航">
+        <a href="index.html">首页</a>
+        <a href="travel-video.html" class="zyx_topbar_active">旅行视频分析</a>
+        <a href="travel.html">旅行规划</a>
+        <a href="video.html">视频助教</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="zyx_tv_layout">
+    <section class="zyx_tv_col">
+      <div class="zyx_tv_panel">
+        <div class="zyx_tv_panel_head">
+          <h2>旅行视频</h2>
+          <span id="zyx_tv_title" class="zyx_tv_badge">未加载字幕</span>
+        </div>
+
+        <video id="zyx_tv_player" class="zyx_tv_player" controls preload="metadata">您的浏览器不支持 video 标签。</video>
+        <canvas id="zyx_tv_capture" class="zyx_tv_capture_canvas" hidden></canvas>
+
+        <div class="zyx_tv_source">
+          <label for="zyx_tv_file">① 选择本地旅行视频（上传后自动生成字幕）</label>
+          <input id="zyx_tv_file" type="file" accept="video/*">
+          <p id="zyx_tv_asr_info" class="zyx_tv_hint"></p>
+          <label for="zyx_tv_url">② 或粘贴在线视频地址</label>
+          <div class="zyx_tv_row">
+            <input id="zyx_tv_url" type="text" placeholder="https://example.com/travel.mp4">
+            <button id="zyx_tv_url_btn" class="zyx_chat_mode_btn" type="button">加载</button>
+          </div>
+        </div>
+
+        <div class="zyx_tv_subtitle">
+          <label for="zyx_tv_subtitle_file">③ 上传字幕（SRT / VTT），或加载示例字幕（西湖 vlog）</label>
+          <div class="zyx_tv_row">
+            <input id="zyx_tv_subtitle_file" type="file" accept=".srt,.vtt,.txt">
+            <button id="zyx_tv_demo" class="zyx_chat_mode_btn" type="button">加载示例字幕</button>
+          </div>
+          <p id="zyx_tv_subtitle_info" class="zyx_tv_hint">提示：点击字幕行可跳转视频对应画面</p>
+        </div>
+      </div>
+
+      <div class="zyx_tv_panel">
+        <div class="zyx_tv_panel_head">
+          <h2>画面景象识别</h2>
+          <span class="zyx_tv_hint">当前视频帧 → 视觉模型识别</span>
+        </div>
+        <div class="zyx_tv_row">
+          <button id="zyx_tv_grab" class="zyx_chat_send" type="button">截取当前画面并识别景象</button>
+          <label class="zyx_tv_upload_btn" for="zyx_tv_scene_file">或上传截图</label>
+          <input id="zyx_tv_scene_file" type="file" accept="image/*" hidden>
+        </div>
+        <div id="zyx_tv_scene_preview" class="zyx_tv_scene_preview">
+          <span class="zyx_tv_hint">截取的画面会显示在这里</span>
+        </div>
+        <div id="zyx_tv_scene_result" class="zyx_tv_scene_result zyx_tv_hidden">
+          <strong>识别到的景象：</strong>
+          <p id="zyx_tv_scene_text"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="zyx_tv_col zyx_tv_right">
+      <div class="zyx_tv_panel">
+        <div class="zyx_tv_panel_head">
+          <h2>AI 旅行笔记生成</h2>
+          <span id="zyx_tv_status" class="zyx_chat_status">等待字幕</span>
+        </div>
+        <label for="zyx_tv_scene_manual">景象描述（识别后可编辑，也可手动填写）</label>
+        <textarea id="zyx_tv_scene_manual" class="zyx_tv_textarea" rows="3" placeholder="例如：画面中是西湖断桥，白堤上游客很多，远处有荷叶..."></textarea>
+        <button id="zyx_tv_analyze" class="zyx_chat_send" type="button">生成旅行笔记 →</button>
+        <p class="zyx_tv_hint">AI 结合字幕与景象，输出景点、文化背景、游览建议、打卡机位，并绑定视频时间点</p>
+        <p class="zyx_tv_hint">接口：POST /api/travel-video/analyze · 视觉识别：POST /api/image_recognize</p>
+      </div>
+
+      <div class="zyx_tv_panel zyx_tv_notes_panel">
+        <div class="zyx_tv_panel_head">
+          <h2>旅行笔记（点击时间跳转视频）</h2>
+          <span id="zyx_tv_note_count" class="zyx_tv_hint">0 条</span>
+        </div>
+        <div id="zyx_tv_notes" class="zyx_tv_notes"></div>
+      </div>
+
+      <div class="zyx_tv_panel">
+        <div class="zyx_tv_panel_head"><h2>字幕预览</h2><span id="zyx_tv_cue_count" class="zyx_tv_hint">0 条</span></div>
+        <div id="zyx_tv_cues" class="zyx_tv_cues"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/zyx_main.js"></script>
+  <script src="js/zyx_travel_video.js?v=3"></script>
+</body>
+</html>

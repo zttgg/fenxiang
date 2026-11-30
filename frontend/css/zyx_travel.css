@@ -1,0 +1,112 @@
+/*
+姓名：赵雨欣 | 学号：24001011029 | 时间：2026-11-26 | 大模型：Tencent Hunyuan Hy
+
+AI 旅行规划师页面的专属样式：左右分栏布局 + 表单卡片 + Markdown 行程标题高亮。
+聊天气泡、输入框等基础样式复用 zyx_style.css。
+*/
+
+.zyx_travel_layout {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 30px 24px 60px;
+}
+
+.zyx_travel_intro {
+  padding: 24px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+}
+
+.zyx_travel_form_card {
+  margin-top: 26px;
+  padding: 18px;
+  border: 1px solid rgba(94, 234, 212, 0.25);
+  border-radius: 16px;
+  background: rgba(94, 234, 212, 0.06);
+}
+
+.zyx_travel_form_card h2 {
+  margin-bottom: 14px;
+  color: var(--zyx_accent);
+  font-size: 15px;
+}
+
+.zyx_travel_form_card label {
+  display: block;
+  margin: 10px 0 5px;
+  color: var(--zyx_muted);
+  font-size: 12px;
+}
+
+.zyx_travel_form_card input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  outline: none;
+  background: rgba(7, 11, 26, 0.5);
+  color: var(--zyx_text);
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.zyx_travel_form_card input:focus {
+  border-color: var(--zyx_accent);
+  box-shadow: 0 0 0 3px rgba(94, 234, 212, 0.12);
+}
+
+.zyx_travel_form_card input::placeholder { color: #6b7690; }
+
+.zyx_travel_row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.zyx_travel_form_card .zyx_chat_send {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.zyx_travel_form_card .zyx_chat_mode_btn {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.zyx_travel_quick {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.zyx_travel_quick h2 { margin-bottom: 4px; color: var(--zyx_muted); font-size: 13px; }
+
+.zyx_travel_quick button {
+  padding: 10px 14px;
+  border: 1px solid rgba(129, 140, 248, 0.35);
+  border-radius: 10px;
+  background: rgba(129, 140, 248, 0.08);
+  color: #a5b4fc;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.zyx_travel_quick button:hover { background: rgba(129, 140, 248, 0.2); }
+
+/* 行程里的【每日行程】等块标题高亮 */
+.zyx_chat_bubble .zyx_md_h {
+  color: var(--zyx_accent);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+@media (max-width: 900px) {
+  .zyx_travel_layout { grid-template-columns: 1fr; }
+}
