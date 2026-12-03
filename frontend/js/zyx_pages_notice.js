@@ -49,10 +49,10 @@
     const zyx_text = document.createElement('div');
     zyx_text.style.cssText = 'flex:1';
     zyx_text.innerHTML =
-      '<strong style="color:#fff">在线预览说明：</strong>' +
-      '本站用 GitHub Pages 托管。<strong style="color:#5eead4">科技新闻、图文列表、知识库文档、数据库连接</strong>' +
-      '已通过 Supabase 云端数据的静态快照展示，可直接查看。' +
-      'AI 对话、语音识别、图像识别、视频分析、生成式界面等功能需要本机启动后端：' +
+      '<strong style="color:#fff">在线演示版：</strong>' +
+      '本站由 GitHub Pages 托管，所有页面均可直接点击体验。' +
+      '数据库页面展示 Supabase 云端数据快照；AI 功能展示内置演示回答（不调用真实大模型）。' +
+      '如需真实 AI 对话、视频转字幕、图像识别等功能，请本机启动后端：' +
       '<code style="background:#1e293b;padding:2px 6px;border-radius:5px">cd backend</code> → ' +
       '<code style="background:#1e293b;padding:2px 6px;border-radius:5px">npm i</code> → ' +
       '<code style="background:#1e293b;padding:2px 6px;border-radius:5px">npm run start</code>' +
