@@ -701,3 +701,13 @@ Api-key：【已省略，见 backend/.env】
 4. 3 个初始化脚本改为 Supabase 表连通性检查；`frontend/database.html` 文案与表单改为 Supabase URL + Key。
 5. 实测：用户执行 SQL 脚本成功后，三张表数据 8/8/10 条，不带 id 插入得到 id=11；新闻列表 `code=0` 8 条、图文列表 `code=0` 8 条、知识库列表 `code=0` 3 文档 10 片段、知识库问答 `code=0` 正确检索 4 条来源并回答「如何切换大模型平台」、数据库连接测试 `code=0` provider=Supabase(PostgreSQL)。所有 JS 语法检查通过，服务重启 PID 52956。
 6. 记录更新：`backend/zyx_database.md` 追加 Supabase 建表/序列坑；`backend/zyx_interface.md` 本次接口路径未变故不追加。 | Tencent Hunyuan Hy
+
+---
+2026-12-03 | 提示词全文：用户截图 GitHub Pages 静态页问「你确实用superbase传上去了吗」「都要能在github能看」——要求线上 GitHub Pages 页面也能看到 Supabase 数据。 | Tencent Hunyuan Hy
+
+完成情况：
+1. 不暴露 anon key、不用第三方库/CDN（遵守项目规则）：从 Supabase 云端导出 3 张表数据为静态 JSON 快照，放在 `frontend/data/`：`zyx_news_list.json`(8条)、`zyx_image_list.json`(8条)、`knowledge_list.json`(3文档10片段)、`zyx_db_defaults.json`、`zyx_db_connect.json`。
+2. 新建 `frontend/js/zyx_static_api.js`：仅在 `.github.io` 域名下生效，拦截原生 fetch，把 GET /api/zyx_news_list、/api/zyx_image_list、/api/zyx_gallery、/api/knowledge_list、/api/zyx_db_defaults、POST /api/zyx_db_connect 映射到静态 JSON；其他 AI 接口不拦截。
+3. `news.html`、`image.html`、`knowledge.html`、`database.html` 在业务脚本前引入该适配；`zyx_pages_notice.js` 提示条改为"数据页已通过 Supabase 静态快照可看，AI 功能需本地后端"。
+4. 本地验证：5 个 JSON 快照 HTTP 200 code=0，4 个页面均正确引入脚本，JS 语法检查通过。
+5. 已提交并推送 GitHub：`c098d1d` Supabase 迁移 + `09359eb` Pages 静态快照，均 main 分支。密钥未入库（.env 被 .gitignore 忽略，静态快照中 key 为脱敏占位）。 | Tencent Hunyuan Hy
