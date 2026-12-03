@@ -23,6 +23,13 @@
   if (!zyx_isPages) return;
 
   // 推算 Pages 子路径前缀
+  // Supabase 云函数地址（Edge Function）：部署 zyx-ai-proxy 后即可在线真调大模型
+  var zyx_SUPABASE_URL = 'https://xmmmtsegqgviqziagobu.supabase.co';
+  var zyx_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhtbW10c2VncWd2aXF6aWFnb2J1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2NDg4MTIsImV4cCI6MjExMTIyNDgxMn0.mqbmokiqAUQiuSCtoQpJ3lyPUuzp4bXv4PoOTGDdljM';
+  var zyx_EDGE_URL = zyx_SUPABASE_URL + '/functions/v1/zyx-ai-proxy';
+  // 是否启用云函数（默认开启；未部署时自动回退演示数据）
+  var zyx_useEdge = true;
+
   var zyx_base = '';
   var zyx_baseTag = document.querySelector('base');
   if (zyx_baseTag && zyx_baseTag.getAttribute('href')) {
@@ -282,6 +289,99 @@
     });
   }
 
+  /** 把 /api/xxx 路径与 body 映射成云函数 action / provider / messages */
+  function zyx_buildEdgePayload(zyx_path, zyx_body) {
+    zyx_body = zyx_body || {};
+    var zyx_action = 'chat';
+    var zyx_provider = 'ark';
+    var zyx_messages = zyx_body.messages;
+    var zyx_jsonMode = false;
+
+    if (/catering_chat|service$/.test(zyx_path)) {
+      zyx_action = 'catering'; zyx_provider = 'siliconflow';
+    } else if (/image_recognize$/.test(zyx_path)) {
+      zyx_action = 'vision'; zyx_provider = 'siliconflow';
+    } else if (/sentiment$/.test(zyx_path)) {
+      zyx_action = 'sentiment'; zyx_provider = 'siliconflow';
+    } else if (/travel$/.test(zyx_path)) {
+      zyx_action = 'travel'; zyx_provider = 'ark';
+    } else if (/llm_chat|ai_chat$/.test(zyx_path)) {
+      zyx_provider = 'siliconflow';
+    } else if (/knowledge_chat$/.test(zyx_path)) {
+      zyx_action = 'chat'; zyx_provider = 'siliconflow';
+    } else if (/video\/(extract|ask-at-point|highlights|locate|quiz-at-point|search)$/.test(zyx_path)) {
+      zyx_provider = 'ark'; zyx_jsonMode = true;
+    } else if (/mistake/.test(zyx_path)) {
+      zyx_provider = 'ark'; zyx_jsonMode = true;
+    } else if (/genui/.test(zyx_path)) {
+      zyx_provider = 'qiniu'; zyx_jsonMode = true;
+    }
+
+    // 前端没传 messages 时，用问题文本拼一条 user 消息
+    if (!Array.isArray(zyx_messages) || zyx_messages.length === 0) {
+      var zyx_q = zyx_body.question || zyx_body.message || zyx_body.input || zyx_body.text || '';
+      var zyx_prompt = zyx_body.prompt ? (zyx_body.prompt + '\n\n' + zyx_q) : zyx_q;
+      // 图片识别：把 base64 拼进多模态 content
+      if (zyx_action === 'vision' && (zyx_body.image_base64 || zyx_body.image)) {
+        var zyx_img = zyx_body.image_base64 || zyx_body.image;
+        zyx_messages = [{ role: 'user', content: [
+          { type: 'text', text: zyx_prompt || '请描述这张图片' },
+          { type: 'image_url', image_url: { url: zyx_img } }
+        ] }];
+      } else {
+        zyx_messages = [{ role: 'user', content: zyx_prompt || '你好' }];
+      }
+    }
+    return {
+      action: zyx_action,
+      provider: zyx_provider,
+      messages: zyx_messages,
+      jsonMode: zyx_jsonMode
+    };
+  }
+
+  /** 调用 Supabase 云函数（真 AI），失败返回 null 以便回退演示数据 */
+  function zyx_callEdge(zyx_path, zyx_body) {
+    if (!zyx_useEdge) return Promise.resolve(null);
+    var zyx_payload = zyx_buildEdgePayload(zyx_path, zyx_body);
+    var zyx_controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var zyx_timer = null;
+    if (zyx_controller) {
+      zyx_timer = setTimeout(function () { zyx_controller.abort(); }, 30000);
+    }
+    var zyx_options = {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + zyx_SUPABASE_ANON_KEY,
+        'apikey': zyx_SUPABASE_ANON_KEY
+      },
+      body: JSON.stringify(zyx_payload)
+    };
+    if (zyx_controller) zyx_options.signal = zyx_controller.signal;
+
+    return zyx_originalFetch(zyx_EDGE_URL, zyx_options)
+      .then(function zyx_check(zyx_resp) {
+        if (zyx_timer) clearTimeout(zyx_timer);
+        if (!zyx_resp.ok) throw new Error('云函数 HTTP ' + zyx_resp.status);
+        return zyx_resp.json();
+      })
+      .then(function zyx_result(zyx_data) {
+        console.log('[zyx][edge] 云函数响应：', zyx_data);
+        if (zyx_data && zyx_data.code === 0) {
+          // 云函数返回 { code, msg, data:{ zyx_reply, zyx_model, ... } }
+          // 各页面直接消费统一格式，这里原样返回
+          return zyx_jsonResponse(zyx_data);
+        }
+        return null;
+      })
+      .catch(function zyx_err(zyx_error) {
+        if (zyx_timer) clearTimeout(zyx_timer);
+        console.warn('[zyx][edge] 云函数不可用，回退演示数据：', zyx_error.message);
+        return null;
+      });
+  }
+
   var zyx_originalFetch = window.fetch;
   window.fetch = function zyx_staticFetch(zyx_input, zyx_init) {
     var zyx_url = typeof zyx_input === 'string' ? zyx_input : (zyx_input && zyx_input.url) || '';
@@ -301,10 +401,24 @@
       });
     }
 
-    // 其余 /api/：AI 类接口 → 内置演示响应
-    console.log('[zyx][static-api] 演示响应：' + zyx_apiPath);
-    var zyx_demo = zyx_demoResponse(zyx_apiPath, zyx_readBody(zyx_init));
-    return Promise.resolve(zyx_jsonResponse(zyx_demo));
+    // GET 类接口（如 /video/demo、/detective/demo、/llm_providers）无 body，直接返回内置演示数据
+    var zyx_method = (zyx_init && zyx_init.method) || 'GET';
+    if (zyx_method === 'GET') {
+      console.log('[zyx][static-api] 内置数据：' + zyx_apiPath);
+      return Promise.resolve(zyx_jsonResponse(zyx_demoResponse(zyx_apiPath, {})));
+    }
+
+    // POST AI 类接口：先走 Supabase 云函数（真 AI），失败回退内置演示数据
+    var zyx_body = zyx_readBody(zyx_init);
+    console.log('[zyx][static-api] AI 请求尝试云函数：' + zyx_apiPath);
+    return zyx_callEdge(zyx_apiPath, zyx_body).then(function zyx_edgeResult(zyx_edgeResp) {
+      if (zyx_edgeResp) {
+        return zyx_edgeResp;
+      }
+      // 云函数未部署或调用失败 → 内置演示数据，保证页面永远有结果
+      console.log('[zyx][static-api] 回退演示数据：' + zyx_apiPath);
+      return zyx_jsonResponse(zyx_demoResponse(zyx_apiPath, zyx_body));
+    });
   };
 
   // 页面上的接口链接文本在 Pages 下指向静态快照，方便查看

@@ -720,3 +720,13 @@ Api-key：【已省略，见 backend/.env】
 2. 批量给全部 21 个页面在业务脚本前引入静态适配脚本（含 share.html 手动加）；更新 `zyx_pages_notice.js` 提示条为"在线演示版：所有页面可直接点击体验，AI 为内置演示回答，真实功能需本地后端"。
 3. 验证：JS 语法通过，21/21 页面均已引入；本地服务不受影响（脚本仅在 .github.io 生效）。
 4. 已提交推送：`b867e7c` feat(pages): 全页面静态演示模式，`c70c5c9` 文档记录。 | Tencent Hunyuan Hy
+
+---
+2026-12-03 | 用户引用提示条「AI 对话、语音识别、图像识别、视频分析、生成式界面等功能需要本机启动后端……我也想用supabase」——要求线上 Pages 的 AI 功能也通过 Supabase 在线运行，而不是只显示演示数据。 | Tencent Hunyuan Hy
+
+完成情况：
+1. 新增 Supabase Edge Function `supabase/functions/zyx-ai-proxy/index.ts`：通用 AI 云代理，网页 → 云函数 → 大模型（方舟 / 硅基流动 / 七牛）。内置人设白名单 `zyx_PERSONAS`（tutor/catering/travel/vision/sentiment），前端只能选 action 不能篡改 system 防提示词注入；Key 从 Supabase Secrets 读，前端拿不到；方舟自动关深度思考提速。
+2. 改造 `frontend/js/zyx_static_api.js`：新增云函数地址 `https://xmmmtsegqgviqziagobu.supabase.co/functions/v1/zyx-ai-proxy` + anon key；`zyx_buildEdgePayload()` 把 /api/xxx 路径映射到 action/provider/messages（含图像识别多模态 content）；`zyx_callEdge()` 带 30s 超时和 anon key 鉴权；POST AI 请求先走云函数，失败自动回退内置演示数据；GET 接口直接返回内置数据。零第三方库。
+3. 更新 `zyx_pages_notice.js` 提示条为"在线版（Supabase 云函数）：AI 功能通过 Edge Function 调用真实大模型，未部署则回退演示"。
+4. 新增 `backend/zyx_supabase_functions.md`：详细中文部署文档——配置 Secrets（ARK_*/SILICONFLOW_*/QINIU_*）、Dashboard 创建 `zyx-ai-proxy` 函数粘贴代码、验证、常见坑、答辩话术。
+5. 现实约束：本机无 Supabase CLI、无 access token，无法代部署，需用户在 Dashboard 网页操作（文档已写）。前端 JS 语法检查通过。 | Tencent Hunyuan Hy

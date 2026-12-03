@@ -49,14 +49,14 @@
     const zyx_text = document.createElement('div');
     zyx_text.style.cssText = 'flex:1';
     zyx_text.innerHTML =
-      '<strong style="color:#fff">在线演示版：</strong>' +
+      '<strong style="color:#fff">在线版（Supabase 云函数）：</strong>' +
       '本站由 GitHub Pages 托管，所有页面均可直接点击体验。' +
-      '数据库页面展示 Supabase 云端数据快照；AI 功能展示内置演示回答（不调用真实大模型）。' +
-      '如需真实 AI 对话、视频转字幕、图像识别等功能，请本机启动后端：' +
-      '<code style="background:#1e293b;padding:2px 6px;border-radius:5px">cd backend</code> → ' +
+      '数据库读取 Supabase 云端数据；AI 功能通过 Supabase Edge Function 调用真实大模型。' +
+      '若云函数未部署，AI 功能会自动显示内置演示回答（F12 控制台可查看状态）。' +
+      '本地完整版：<code style="background:#1e293b;padding:2px 6px;border-radius:5px">cd backend</code> → ' +
       '<code style="background:#1e293b;padding:2px 6px;border-radius:5px">npm i</code> → ' +
       '<code style="background:#1e293b;padding:2px 6px;border-radius:5px">npm run start</code>' +
-      '，然后访问 <a href="http://localhost:8029" style="color:#a5b4fc">http://localhost:8029</a>。';
+      '，访问 <a href="http://localhost:8029" style="color:#a5b4fc">http://localhost:8029</a>。';
 
     const zyx_close = document.createElement('button');
     zyx_close.type = 'button';
