@@ -183,12 +183,17 @@ async function zyx_uploadDoc(zyx_req, zyx_res) {
       return;
     }
 
-    await zyx_pool.query('DELETE FROM zyx_knowledge_chunk WHERE zyx_doc_name = ?', [zyx_docName]);
-    for (let zyx_index = 0; zyx_index < zyx_chunks.length; zyx_index += 1) {
-      await zyx_pool.query(
-        'INSERT INTO zyx_knowledge_chunk (zyx_doc_name, zyx_chunk_index, zyx_content) VALUES (?, ?, ?)',
-        [zyx_docName, zyx_index + 1, zyx_chunks[zyx_index]]
-      );
+    // Supabase：先删旧片段，再批量插入新片段
+    const zyx_del = await zyx_pool.from('zyx_knowledge_chunk').delete().eq('zyx_doc_name', zyx_docName);
+    if (zyx_del.error) {
+      throw new Error(zyx_del.error.message);
+    }
+    const zyx_rowsToInsert = zyx_chunks.map(function zyx_mapOne(zyx_text, zyx_index) {
+      return { zyx_doc_name: zyx_docName, zyx_chunk_index: zyx_index + 1, zyx_content: zyx_text };
+    });
+    const zyx_ins = await zyx_pool.from('zyx_knowledge_chunk').insert(zyx_rowsToInsert);
+    if (zyx_ins.error) {
+      throw new Error(zyx_ins.error.message);
     }
 
     console.log(`[zyx][RAG] 文档入库完成：${zyx_docName}，共 ${zyx_chunks.length} 个片段，${zyx_text.length} 个字符`);
@@ -205,15 +210,30 @@ async function zyx_uploadDoc(zyx_req, zyx_res) {
 
 async function zyx_listDocs(zyx_req, zyx_res) {
   try {
-    const zyx_result = await zyx_pool.query(
-      'SELECT zyx_doc_name, COUNT(*) AS zyx_chunk_count, MAX(zyx_created_at) AS zyx_updated_at FROM zyx_knowledge_chunk GROUP BY zyx_doc_name ORDER BY zyx_updated_at DESC'
-    );
+    const { data: zyx_rows, error: zyx_error } = await zyx_pool
+      .from('zyx_knowledge_chunk')
+      .select('zyx_doc_name, zyx_chunk_index, zyx_created_at');
+    if (zyx_error) {
+      throw new Error(zyx_error.message);
+    }
+    // JS 端聚合：按文档名统计片段数与最近更新时间
+    const zyx_groupMap = new Map();
+    (zyx_rows || []).forEach(function zyx_groupOne(zyx_row) {
+      const zyx_name = zyx_row.zyx_doc_name;
+      const zyx_current = zyx_groupMap.get(zyx_name) || { zyx_doc_name: zyx_name, zyx_chunk_count: 0, zyx_updated_at: '' };
+      zyx_current.zyx_chunk_count += 1;
+      if (String(zyx_row.zyx_created_at || '') > zyx_current.zyx_updated_at) {
+        zyx_current.zyx_updated_at = String(zyx_row.zyx_created_at || '');
+      }
+      zyx_groupMap.set(zyx_name, zyx_current);
+    });
+    const zyx_list = Array.from(zyx_groupMap.values()).sort(function zyx_compare(a, b) {
+      return String(b.zyx_updated_at).localeCompare(String(a.zyx_updated_at));
+    });
     zyx_response.zyx_success(zyx_res, {
-      zyx_list: zyx_result[0],
-      zyx_total_docs: zyx_result[0].length,
-      zyx_total_chunks: zyx_result[0].reduce(function zyx_sum(zyx_total, zyx_doc) {
-        return zyx_total + Number(zyx_doc.zyx_chunk_count || 0);
-      }, 0)
+      zyx_list: zyx_list,
+      zyx_total_docs: zyx_list.length,
+      zyx_total_chunks: (zyx_rows || []).length
     }, '知识库文档加载成功');
   } catch (zyx_error) {
     console.error('[zyx] 知识库列表查询失败：', zyx_error.message);
@@ -228,8 +248,19 @@ async function zyx_deleteDoc(zyx_req, zyx_res) {
     return;
   }
   try {
-    const zyx_result = await zyx_pool.query('DELETE FROM zyx_knowledge_chunk WHERE zyx_doc_name = ?', [zyx_docName]);
-    const zyx_deleted = zyx_result[0].affectedRows || 0;
+    // Supabase：先统计将删除的片段数，再删除
+    const zyx_check = await zyx_pool
+      .from('zyx_knowledge_chunk')
+      .select('zyx_id', { count: 'exact' })
+      .eq('zyx_doc_name', zyx_docName);
+    if (zyx_check.error) {
+      throw new Error(zyx_check.error.message);
+    }
+    const zyx_deleted = zyx_check.count || 0;
+    const zyx_del = await zyx_pool.from('zyx_knowledge_chunk').delete().eq('zyx_doc_name', zyx_docName);
+    if (zyx_del.error) {
+      throw new Error(zyx_del.error.message);
+    }
     console.log(`[zyx][RAG] 删除文档：${zyx_docName}，影响片段 ${zyx_deleted} 条`);
     zyx_response.zyx_success(zyx_res, { zyx_doc_name: zyx_docName, zyx_deleted: zyx_deleted }, '文档已从知识库删除');
   } catch (zyx_error) {
@@ -255,33 +286,35 @@ function zyx_extractKeywords(zyx_question) {
 
 async function zyx_searchChunks(zyx_question) {
   const zyx_keywords = zyx_extractKeywords(zyx_question);
+  // Supabase 不支持 MySQL 的 LIKE OR 拼接；课程作业数据量小，拉全量后 JS 关键词打分
+  const zyx_result = await zyx_pool
+    .from('zyx_knowledge_chunk')
+    .select('zyx_doc_name, zyx_chunk_index, zyx_content')
+    .order('zyx_id', { ascending: true });
+  if (zyx_result.error) {
+    throw new Error(zyx_result.error.message);
+  }
+  const zyx_all = zyx_result.data || [];
   if (zyx_keywords.length > 0) {
-    const zyx_where = zyx_keywords.map(function zyx_build() { return 'zyx_content LIKE ?'; }).join(' OR ');
-    const zyx_params = zyx_keywords.map(function zyx_wrap(zyx_word) { return `%${zyx_word}%`; });
-    const zyx_result = await zyx_pool.query(
-      `SELECT zyx_doc_name, zyx_chunk_index, zyx_content FROM zyx_knowledge_chunk WHERE ${zyx_where} ORDER BY zyx_id LIMIT 15`,
-      zyx_params
-    );
-    if (zyx_result[0].length > 0) {
-      return zyx_result[0]
-        .map(function zyx_score(zyx_chunk) {
-          return {
-            zyx_doc_name: zyx_chunk.zyx_doc_name,
-            zyx_chunk_index: zyx_chunk.zyx_chunk_index,
-            zyx_content: zyx_chunk.zyx_content,
-            zyx_score: zyx_keywords.filter(function zyx_hit(zyx_word) {
-              return zyx_chunk.zyx_content.includes(zyx_word);
-            }).length
-          };
-        })
-        .sort(function zyx_compare(zyx_left, zyx_right) { return zyx_right.zyx_score - zyx_left.zyx_score; })
-        .slice(0, 5);
+    const zyx_scored = zyx_all
+      .map(function zyx_score(zyx_chunk) {
+        return {
+          zyx_doc_name: zyx_chunk.zyx_doc_name,
+          zyx_chunk_index: zyx_chunk.zyx_chunk_index,
+          zyx_content: zyx_chunk.zyx_content,
+          zyx_score: zyx_keywords.filter(function zyx_hit(zyx_word) {
+            return zyx_chunk.zyx_content.includes(zyx_word);
+          }).length
+        };
+      })
+      .filter(function zyx_hasHit(zyx_chunk) { return zyx_chunk.zyx_score > 0; })
+      .sort(function zyx_compare(zyx_left, zyx_right) { return zyx_right.zyx_score - zyx_left.zyx_score; })
+      .slice(0, 5);
+    if (zyx_scored.length > 0) {
+      return zyx_scored;
     }
   }
-  const zyx_fallback = await zyx_pool.query(
-    'SELECT zyx_doc_name, zyx_chunk_index, zyx_content FROM zyx_knowledge_chunk ORDER BY zyx_id DESC LIMIT 3'
-  );
-  return zyx_fallback[0];
+  return zyx_all.slice(0, 3);
 }
 
 async function zyx_askKnowledge(zyx_req, zyx_res) {

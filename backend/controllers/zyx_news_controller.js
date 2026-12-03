@@ -8,12 +8,20 @@ const zyx_response = require('../utils/zyx_response');
 
 async function zyx_getNewsList(zyx_req, zyx_res) {
   try {
-    const zyx_sql = "SELECT zyx_id, zyx_title, zyx_summary, zyx_source, zyx_category, DATE_FORMAT(zyx_published_at, '%Y-%m-%d') AS zyx_published_at, zyx_url FROM zyx_tech_news ORDER BY zyx_published_at DESC, zyx_id DESC";
-    const zyx_result = await zyx_pool.query(zyx_sql);
-    const zyx_rows = zyx_result[0];
+    const { data: zyx_rows, error: zyx_error } = await zyx_pool
+      .from('zyx_tech_news')
+      .select('zyx_id, zyx_title, zyx_summary, zyx_source, zyx_category, zyx_published_at, zyx_url')
+      .order('zyx_published_at', { ascending: false })
+      .order('zyx_id', { ascending: false });
+    if (zyx_error) {
+      throw new Error(zyx_error.message);
+    }
+    const zyx_list = (zyx_rows || []).map(function zyx_mapOne(zyx_row) {
+      return { ...zyx_row, zyx_published_at: String(zyx_row.zyx_published_at || '').slice(0, 10) };
+    });
     zyx_response.zyx_success(zyx_res, {
-      zyx_list: zyx_rows,
-      zyx_total: zyx_rows.length
+      zyx_list: zyx_list,
+      zyx_total: zyx_list.length
     }, '科技新闻列表加载成功');
   } catch (zyx_error) {
     console.error('[zyx] 科技新闻列表查询失败：', zyx_error.message);

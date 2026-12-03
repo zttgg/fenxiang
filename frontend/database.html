@@ -15,24 +15,24 @@
 
   <div class="zyx_page zyx_page--narrow">
     <header class="zyx_header">
-      <span class="zyx_badge">MySQL 连接测试</span>
+      <span class="zyx_badge">Supabase 连接测试</span>
       <h1 class="zyx_title zyx_title--small">数据库连接</h1>
-      <p class="zyx_subtitle">输入用户名与密码，通过后端接口验证 MySQL 连接状态</p>
+      <p class="zyx_subtitle">显示 Supabase 项目地址，通过后端接口验证 PostgreSQL 连接状态</p>
     </header>
 
     <main class="zyx_db_panel">
       <form id="zyx_db_form" class="zyx_db_form">
-        <label class="zyx_db_label" for="zyx_db_user">用户名</label>
-        <input class="zyx_db_input" type="text" id="zyx_db_user" name="zyx_user" autocomplete="username" placeholder="请输入用户名">
+        <label class="zyx_db_label" for="zyx_db_user">Supabase 项目地址</label>
+        <input class="zyx_db_input" type="text" id="zyx_db_user" name="zyx_user" autocomplete="off" placeholder="https://xxxx.supabase.co">
 
-        <label class="zyx_db_label" for="zyx_db_password">密码</label>
-        <input class="zyx_db_input" type="password" id="zyx_db_password" name="zyx_password" autocomplete="current-password" placeholder="请输入密码">
+        <label class="zyx_db_label" for="zyx_db_password">API Key（留空则用后端配置）</label>
+        <input class="zyx_db_input" type="password" id="zyx_db_password" name="zyx_password" autocomplete="off" placeholder="留空使用 backend/.env 中的 Key">
 
         <button class="zyx_db_button" type="submit" id="zyx_db_submit">连接数据库</button>
       </form>
 
       <div id="zyx_db_status" class="zyx_db_status" role="alert" aria-live="polite"></div>
-      <p class="zyx_db_tip">默认账号由后端从 <code>backend/.env</code> 读取，前端代码不保存明文密码。</p>
+      <p class="zyx_db_tip">默认地址与 Key 由后端从 <code>backend/.env</code> 读取，前端代码不保存明文密钥。</p>
       <a class="zyx_db_back" href="index.html">← 返回首页</a>
     </main>
   </div>

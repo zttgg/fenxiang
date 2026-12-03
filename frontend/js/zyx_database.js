@@ -41,8 +41,8 @@
     const zyx_user = zyx_userInput.value.trim();
     const zyx_password = zyx_passwordInput.value;
 
-    if (!zyx_user || !zyx_password) {
-      zyx_showStatus('请先填写用户名和密码', 'error');
+    if (!zyx_user) {
+      zyx_showStatus('请填写 Supabase 项目地址（或使用后端默认值）', 'error');
       return;
     }
 

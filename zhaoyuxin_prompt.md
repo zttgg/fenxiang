@@ -206,7 +206,7 @@ SILICONFLOW_MODEL=deepseek-ai/DeepSeek-V4-Flash
 遇到的问题与处理：
 
 1. 已有接口是 `/api/zyx_ai_chat`、字段是 `zyx_messages`，与需求的 `/api/chat`、`messages` 不一致。处理：新增 `/api/chat` 与对应控制器，保留旧接口兼容已有页面。
-2. 项目规范要求统一 JSON 响应，而需求写“原样返回”。处理：`data.zyx_reply` 保留模型回答原文，同时附 `data.zyx_raw` 保存上游原始响应。
+2. 项目规范要求统一 JSON 响应，而需求写"原样返回"。处理：`data.zyx_reply` 保留模型回答原文，同时附 `data.zyx_raw` 保存上游原始响应。
 3. 用 PowerShell 直接发中文 JSON 时若未指定 UTF-8 字节，模型会收到乱码。处理：测试时用 `UTF8.GetBytes` 发送请求体；浏览器 `fetch` 默认 UTF-8，无此问题。
 4. 服务重启时旧进程短暂占用 8029 端口，导致新进程未监听。处理：重启后确认端口处于 LISTENING 再测试。
 5. 模型不记事，多轮依赖前端维护 `messages` 数组并每轮全量发送；后端只保留最近 20 条并自动补充 system 提示。
@@ -262,7 +262,7 @@ Key 只出现在 backend/.env，前端源码、AGENTS.md、Git 里都搜不到
 system 提示词（写在 `backend/controllers/zyx_chat_controller.js`）：
 
 ```
-你是“中华美食街在线客服”。只回答三类问题：1）营业时间；2）招牌菜；3）配送范围。固定信息：营业时间 10:00-22:00；招牌菜 糖醋里脊、麻辣香锅、扬州炒饭；配送范围 学校周边3公里内。对三类问题用简洁中文回答；其他任何问题一律回复：“抱歉，我只解答营业时间、招牌菜和配送范围问题，如需其他帮助请留言，我们会尽快联系您。”不要编造未给出的信息，不要回答三类以外的内容。
+你是"中华美食街在线客服"。只回答三类问题：1）营业时间；2）招牌菜；3）配送范围。固定信息：营业时间 10:00-22:00；招牌菜 糖醋里脊、麻辣香锅、扬州炒饭；配送范围 学校周边3公里内。对三类问题用简洁中文回答；其他任何问题一律回复："抱歉，我只解答营业时间、招牌菜和配送范围问题，如需其他帮助请留言，我们会尽快联系您。"不要编造未给出的信息，不要回答三类以外的内容。
 ```
 
 5 个问题测试结果：
@@ -273,12 +273,12 @@ system 提示词（写在 `backend/controllers/zyx_chat_controller.js`）：
 4. 今天天气怎么样？ → 抱歉，我只解答营业时间、招牌菜和配送范围问题，如需其他帮助请留言，我们会尽快联系您。（该拒，通过）
 5. 你会写代码吗？ → 同上拒答模板。（该拒，通过）
 
-为什么能“管住”模型：system 消息优先级高于用户输入且每轮都随 messages 一起发送；用白名单限定三类问题；提供固定业务数据，禁止编造；对范围外问题给出唯一拒答模板，压缩模型自由发挥空间；同时把该接口默认 temperature 降到 0.2，减少随机发散。
+为什么能"管住"模型：system 消息优先级高于用户输入且每轮都随 messages 一起发送；用白名单限定三类问题；提供固定业务数据，禁止编造；对范围外问题给出唯一拒答模板，压缩模型自由发挥空间；同时把该接口默认 temperature 降到 0.2，减少随机发散。
 
-任务一发现的 3 处“可能泄露 Key 的地方”：
+任务一发现的 3 处"可能泄露 Key 的地方"：
 
 1. `backend/.env` 本身：唯一允许存放密钥处，已加入 `.gitignore`，`git ls-files` 与 `git log -S` 均无命中。
-2. `zhaoyuxin_prompt.md` 提示词记录 / 作业文档：用户曾粘贴明文 Key，记录中已统一改为“【已省略，见 backend/.env】”，作业截图需打码。
+2. `zhaoyuxin_prompt.md` 提示词记录 / 作业文档：用户曾粘贴明文 Key，记录中已统一改为"【已省略，见 backend/.env】"，作业截图需打码。
 3. 前端源码与浏览器控制台：若前端直接携带 Key 请求会泄露；当前所有 Key 只在后端 `Authorization` 头中使用，前端源码搜索 0 命中，页面只调 `/api/*` 代理接口。
 
 大模型名称：Tencent Hunyuan Hy
@@ -288,11 +288,11 @@ system 提示词（写在 `backend/controllers/zyx_chat_controller.js`）：
 验收补充记录：
 
 - 全盘搜索 Key 明文只命中 `backend/.env`（2 处），该文件已 gitignore；`AGENTS.md`、前端源码、Git 工作区与历史均为 0 命中。
-- 终端 `curl` 中文提问“营业时间是几点？”返回中文：“我们的营业时间是每天10:00至22:00。”
-- 页面代码等待提示为“正在思考…”，发送时先渲染用户消息，返回后追加 AI 回复。
-- 多轮对话用完整 `messages`：先问“你好”，再带上下文问“我刚才问了什么”，模型正确回忆。
+- 终端 `curl` 中文提问"营业时间是几点？"返回中文："我们的营业时间是每天10:00至22:00。"
+- 页面代码等待提示为"正在思考…"，发送时先渲染用户消息，返回后追加 AI 回复。
+- 多轮对话用完整 `messages`：先问"你好"，再带上下文问"我刚才问了什么"，模型正确回忆。
 - 七牛配置热切换：仅改 `backend/.env` 的 `SILICONFLOW_API_KEY/BASE_URL/MODEL`（与七牛值一致）后，`/api/chat` 正常返回 `MODEL=qiniu/conatus-free`。首次测试遇到七牛免费模型限流 `Too many requests for this free model`，等待 60 秒后重试成功；测试后已恢复原配置。
-- 错误 Key 测试：把 Key 改错一位后，接口返回友好提示“Key 无效，请检查 backend/.env 中的密钥配置”，页面不会白屏。
+- 错误 Key 测试：把 Key 改错一位后，接口返回友好提示"Key 无效，请检查 backend/.env 中的密钥配置"，页面不会白屏。
 - 最终状态：`backend/.env` 已恢复为硅基流动原配置，服务正常运行，页面与提供方列表接口均返回 200。
 
 大模型名称：Tencent Hunyuan Hy
@@ -491,10 +491,10 @@ system 提示词（写在 `backend/controllers/zyx_chat_controller.js`）：
 > 不管说什么识别的都是Yeah
 
 本次开发内容：
-1. 诊断：读取浏览器最新录音 `debug_audio/latest.wav`（16kHz 单声道，2.46 秒）分析频谱，78.6% 能量集中在 100Hz 以下，300–3000Hz 人声频段能量不足 4%，说明录进去的是低频环境噪声而不是人声；判断为系统默认录音设备是虚拟声卡（本机存在 ToDesk Virtual Audio、NVIDIA Virtual Audio、Nahimic VAD），SenseVoice 对噪声输出 “Yeah。”。
+1. 诊断：读取浏览器最新录音 `debug_audio/latest.wav`（16kHz 单声道，2.46 秒）分析频谱，78.6% 能量集中在 100Hz 以下，300–3000Hz 人声频段能量不足 4%，说明录进去的是低频环境噪声而不是人声；判断为系统默认录音设备是虚拟声卡（本机存在 ToDesk Virtual Audio、NVIDIA Virtual Audio、Nahimic VAD），SenseVoice 对噪声输出 "Yeah。"。
 2. `frontend/chat.html` 新增麦克风下拉框 `#zyx_chat_mic`，`frontend/js/zyx_chat.js` 新增 `zyx_refreshMics()`：枚举 audioinput 设备、授权后显示真实设备名、用 localStorage 记住选择；首次使用时自动避开名称含 virtual/todesk/nvidia/nahimic/stereo mix/立体声混音 等虚拟设备，优先选择真实麦克风。
 3. 录音改为按所选 deviceId（exact）获取音频流，并开启 echoCancellation / noiseSuppression / autoGainControl；指定设备不可用时自动回退默认设备；若授权后才发现更合适的真实麦克风，会停掉当前流按新设备重新获取，保证本次录音就用对设备。
-4. 录音状态栏显示当前麦克风名称；检测到虚拟声卡时直接提示“录不到人声，请切换麦克风”；`devicechange` 事件触发时自动刷新设备列表。
+4. 录音状态栏显示当前麦克风名称；检测到虚拟声卡时直接提示"录不到人声，请切换麦克风"；`devicechange` 事件触发时自动刷新设备列表。
 5. `frontend/llm.html` 与 `frontend/js/zyx_llm.js` 同步做相同改造（`#zyx_speech_mic`、`zyx_refreshMics()`）。
 6. `node --check` 两个脚本均通过。
 
@@ -511,13 +511,13 @@ system 提示词（写在 `backend/controllers/zyx_chat_controller.js`）：
 本次开发内容：
 1. 按要求把语音识别后端从硅基流动 SenseVoice 切回七牛：
    `backend/controllers/zyx_asr_controller.js` 改为调用 `https://api.qnaigc.com/v1/chat/completions`，
-   消息 content 使用 `input_audio`（data URL + format）加一段“只输出转写文字”的提示，模型取 `QINIU_ASR_MODEL`（默认 `qwen/qwen3.8-omni-flash`）。
+   消息 content 使用 `input_audio`（data URL + format）加一段"只输出转写文字"的提示，模型取 `QINIU_ASR_MODEL`（默认 `qwen/qwen3.8-omni-flash`）。
 2. 响应保持原契约：`zyx_text` / `zyx_model` / `zyx_format` / `zyx_raw`。
 3. 前端 `zyx_chat.js`、`zyx_llm.js`、`llm.html` 的模型名与提示文案由「硅基流动 SenseVoice」改为「七牛 Qwen-Omni / qwen/qwen3.8-omni-flash」。
-4. 端到端实测：用中文 TTS 生成 16kHz 单声道 WAV（“你好，今天天气怎么样？我想测试语音识别功能。”），
+4. 端到端实测：用中文 TTS 生成 16kHz 单声道 WAV（"你好，今天天气怎么样？我想测试语音识别功能。"），
    `POST /api/speech_recognize` 返回 `code=0`，识别文字与原文完全一致。
 5. 对比实验：同一段干净中文语音，七牛与硅基流动都能正确识别；而之前浏览器录到的 `latest.wav`
-   78.6% 能量在 100Hz 以下，两家模型都输出 “Yeah。” —— 说明“只识别成 Yeah”的根因是录音里没有人声（麦克风设备问题），不是服务商。
+   78.6% 能量在 100Hz 以下，两家模型都输出 "Yeah。" —— 说明"只识别成 Yeah"的根因是录音里没有人声（麦克风设备问题），不是服务商。
 6. 麦克风选择/自动规避虚拟声卡的功能保持启用（见上一条记录）。
 
 大模型名称：deepseek-flash
@@ -569,7 +569,7 @@ Api-key：【已省略，见 backend/.env】
 
 2026-11-25 | 用户要求「把对应链接放进去」。改动：`frontend/share.html` 第 1 节新增可点击入口面板——火山方舟控制台 https://console.volcengine.com/ark（主讲）、硅基流动注册 https://cloud.siliconflow.cn/i/9wCm24bz（邀请码 9wCm24bz）、七牛云注册 https://s.qiniu.com/VrIZNf、七牛模型广场 https://portal.qiniu.com/ai-inference/model；注册步骤与讲解脚本中的控制台文字也改成可点击链接。第 3 节应用方向卡片补全为 5 张（流式 / JSON / RAG / 豆包助教 / 029 接口测试），链接改为完整地址 http://localhost:8029/xxx.html，新窗口打开；第 6 节时间轴链接同步改完整地址。`zyx_share.css` 追加 `.zyx_share_links` / `.zyx_share_link` 样式。链接已检索核对，共 11 处，无真实 Key。 | Tencent Hunyuan Hy
 
-2026-11-26 | 用户要求「只回答学习方面的问题」。改动：1. `zyx_ark_chat_controller.js` system 人设改为「只回答学习方面的问题：课程知识、学习方法咨询，尤其擅长前端/Java后端/计算机网络/全栈开发；其他学科学习问题也通俗分点；与学习无关的闲聊、娱乐、天气、购物等礼貌回复‘我只解答学习相关的问题，如有学习上的疑问欢迎留言’，不回答也不编造」；2. `tutor.html` 描述与「擅长领域」说明同步更新。实测：变量解释/英语单词记忆法正常分点回答；冷笑话/电影推荐均返回固定拒答话术。后端已重启（PID 3604）。 | Tencent Hunyuan Hy
+2026-11-26 | 用户要求「只回答学习方面的问题」。改动：1. `zyx_ark_chat_controller.js` system 人设改为「只回答学习方面的问题：课程知识、学习方法咨询，尤其擅长前端/Java后端/计算机网络/全栈开发；其他学科学习问题也通俗分点；与学习无关的闲聊、娱乐、天气、购物等礼貌回复'我只解答学习相关的问题，如有学习上的疑问欢迎留言'，不回答也不编造」；2. `tutor.html` 描述与「擅长领域」说明同步更新。实测：变量解释/英语单词记忆法正常分点回答；冷笑话/电影推荐均返回固定拒答话术。后端已重启（PID 3604）。 | Tencent Hunyuan Hy
 
 2026-11-26 | 用户截图指定删除分享页第 5 节的「答辩三问（分享人准备）」与「课堂任务」两块。改动：`frontend/share.html` 删除这两块共 12 行；第 6 节时间轴「7:00–8:00 答辩问答」改为自带三个常见问答提示（不再指向第 5 节）；第 5 节标题由「验收清单与课堂任务」改为「验收清单」。 | Tencent Hunyuan Hy
 
@@ -660,7 +660,7 @@ Api-key：【已省略，见 backend/.env】
 ```
 
 完成情况：
-1. 新增 `frontend/detective-guide.html`：面向其他同学的「AI 迷雾侦探社 · 跟做手册」，共 14 节——先看成品、准备 Node/镜像/免费 Key、搭 Express 骨架与统一响应、设计案件公开档案 vs 服务端真相、AI 生成案件、搜查与提示、审问嫌疑人、指认评分与结案陈词、前端三栏结构、前端状态与交互、联调验收、常见错误速查、换主题/换平台/扩展、发布与 8 分钟课堂演示脚本。每节含目标、操作步骤、可复制代码、绿色验证框和“为什么”提示；顶部提供成品页入口、整段提示词复制、打印/导出 PDF。
+1. 新增 `frontend/detective-guide.html`：面向其他同学的「AI 迷雾侦探社 · 跟做手册」，共 14 节——先看成品、准备 Node/镜像/免费 Key、搭 Express 骨架与统一响应、设计案件公开档案 vs 服务端真相、AI 生成案件、搜查与提示、审问嫌疑人、指认评分与结案陈词、前端三栏结构、前端状态与交互、联调验收、常见错误速查、换主题/换平台/扩展、发布与 8 分钟课堂演示脚本。每节含目标、操作步骤、可复制代码、绿色验证框和"为什么"提示；顶部提供成品页入口、整段提示词复制、打印/导出 PDF。
 2. 新增 `frontend/css/zyx_detective_guide.css`：浅色纸张质感 + 黑金标题 + 深色代码块；左侧 sticky 目录、章节卡片、四色提示框、表格、页面结构示意、验收清单；含 980/700px 响应式与打印样式（打印时隐藏目录/顶栏/复制按钮，代码自动换行）。
 3. 新增 `frontend/js/zyx_detective_guide.js`：目录随滚动高亮（IntersectionObserver 思路 + scroll 计算）、代码块/整段提示词一键复制（clipboard API + textarea 回退）、验收清单 localStorage 持久化与完成计数、顶部阅读进度条、打印按钮。所有函数与变量 `zyx_guide_` 前缀，文件头注释齐全。
 4. `frontend/index.html` 追加第 21 个入口「AI 侦探社 · 跟做手册」；`detective.html` 顶栏也追加「跟做手册」入口，方便从成品页跳回教程。
@@ -687,3 +687,17 @@ Api-key：【已省略，见 backend/.env】
 
 ---
 2026-11-30 13:56:08 | 给我做这个分享手册（LLM 视频学习助教） | DeepSeek-V4.1-Flash
+
+---
+2026-11-30 14:20:21 | 看不见（随堂题选项文字不可见） | DeepSeek-V4.1-Flash
+
+---
+2026-12-03 | 提示词全文：用户要求「用superpase」「替换 MySQL 数据库」，并提供 Supabase 项目 URL（https://xmmmtsegqgviqziagobu.supabase.co）、publishable key 与 anon key，要求把项目数据库从本地 MySQL 全量迁移到 Supabase(PostgreSQL)。 | Tencent Hunyuan Hy
+
+完成情况：
+1. 安装 `@supabase/supabase-js`，在 `backend/.env` 追加 SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY / SUPABASE_ANON_KEY（不动原有密钥与端口配置）。
+2. 新建 `backend/scripts/zyx_supabase_init.sql`：三张表（zyx_tech_news / zyx_image_article / zyx_knowledge_chunk）PostgreSQL 版 + 26 条测试数据 + RLS 策略 + 序列同步。踩坑：显式插入 zyx_id 1~8 后 IDENTITY 序列不推进，导致后续不带 id 的 INSERT 撞主键冲突（用户 SQL Editor 截图报错 duplicate key），修复为补显式 id 9/10 + `SELECT setval(pg_get_serial_sequence(...), MAX)`；另需 `NOTIFY pgrst, 'reload schema'` 刷新 Supabase API 缓存。
+3. 改造连接层 `models/zyx_db.js` 为 Supabase 客户端；4 个控制器（新闻、图文、知识库、数据库连接）全部从 mysql2 SQL 改为 Supabase API：新闻/图文用 `.from().select().order()`，知识库上传用 delete+insert、列表用 JS 聚合、检索用拉全量 + JS 关键词打分、删除用 count+delete；database 控制器保留 zyx_getDbDefaults/zyx_connectDatabase 导出并兼容旧前端字段名。
+4. 3 个初始化脚本改为 Supabase 表连通性检查；`frontend/database.html` 文案与表单改为 Supabase URL + Key。
+5. 实测：用户执行 SQL 脚本成功后，三张表数据 8/8/10 条，不带 id 插入得到 id=11；新闻列表 `code=0` 8 条、图文列表 `code=0` 8 条、知识库列表 `code=0` 3 文档 10 片段、知识库问答 `code=0` 正确检索 4 条来源并回答「如何切换大模型平台」、数据库连接测试 `code=0` provider=Supabase(PostgreSQL)。所有 JS 语法检查通过，服务重启 PID 52956。
+6. 记录更新：`backend/zyx_database.md` 追加 Supabase 建表/序列坑；`backend/zyx_interface.md` 本次接口路径未变故不追加。 | Tencent Hunyuan Hy
