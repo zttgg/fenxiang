@@ -711,3 +711,12 @@ Api-key：【已省略，见 backend/.env】
 3. `news.html`、`image.html`、`knowledge.html`、`database.html` 在业务脚本前引入该适配；`zyx_pages_notice.js` 提示条改为"数据页已通过 Supabase 静态快照可看，AI 功能需本地后端"。
 4. 本地验证：5 个 JSON 快照 HTTP 200 code=0，4 个页面均正确引入脚本，JS 语法检查通过。
 5. 已提交并推送 GitHub：`c098d1d` Supabase 迁移 + `09359eb` Pages 静态快照，均 main 分支。密钥未入库（.env 被 .gitignore 忽略，静态快照中 key 为脱敏占位）。 | Tencent Hunyuan Hy
+
+---
+2026-12-03 | 用户截图 Pages 首页说「我想要直接点击就能看得」——要求线上 Pages 上点任何页面的任何功能都能看到结果。 | Tencent Hunyuan Hy
+
+完成情况：
+1. 重写 `frontend/js/zyx_static_api.js`：在 github.io 域名下拦截所有原生 fetch——数据库读取类仍读 Supabase 快照；其余 AI 类接口用内置 `zyx_demoResponse()` 按路径生成统一演示响应（聊天/旅行/图像识别/语音/情感/视频助教全套、三项创新、错题复盘、旅行视频、侦探社、生成式界面、模型列表等 20+ 接口），兜底返回通用演示响应。零第三方库、零密钥。
+2. 批量给全部 21 个页面在业务脚本前引入静态适配脚本（含 share.html 手动加）；更新 `zyx_pages_notice.js` 提示条为"在线演示版：所有页面可直接点击体验，AI 为内置演示回答，真实功能需本地后端"。
+3. 验证：JS 语法通过，21/21 页面均已引入；本地服务不受影响（脚本仅在 .github.io 生效）。
+4. 已提交推送：`b867e7c` feat(pages): 全页面静态演示模式，`c70c5c9` 文档记录。 | Tencent Hunyuan Hy
