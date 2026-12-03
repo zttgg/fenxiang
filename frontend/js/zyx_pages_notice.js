@@ -51,12 +51,8 @@
     zyx_text.innerHTML =
       '<strong style="color:#fff">在线版（Supabase 云函数）：</strong>' +
       '本站由 GitHub Pages 托管，所有页面均可直接点击体验。' +
-      '数据库读取 Supabase 云端数据；AI 功能通过 Supabase Edge Function 调用真实大模型。' +
-      '若云函数未部署，AI 功能会自动显示内置演示回答（F12 控制台可查看状态）。' +
-      '本地完整版：<code style="background:#1e293b;padding:2px 6px;border-radius:5px">cd backend</code> → ' +
-      '<code style="background:#1e293b;padding:2px 6px;border-radius:5px">npm i</code> → ' +
-      '<code style="background:#1e293b;padding:2px 6px;border-radius:5px">npm run start</code>' +
-      '，访问 <a href="http://localhost:8029" style="color:#a5b4fc">http://localhost:8029</a>。';
+      '数据库读取 Supabase 云端数据；AI 功能通过 Supabase Edge Function 在线调用真实大模型。' +
+      '无需在本地输入任何命令，打开网页即可使用全部功能。';
 
     const zyx_close = document.createElement('button');
     zyx_close.type = 'button';

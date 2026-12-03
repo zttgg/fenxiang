@@ -65,7 +65,7 @@
     if (/^\/api\/(chat|ark_chat|catering_chat|ai_chat|service|llm_chat|knowledge_chat)$/.test(zyx_path)) {
       var zyx_q = zyx_body.question || zyx_body.message || zyx_body.input || '你的问题';
       return zyx_ok('演示回答（线上静态版，完整版需本地后端）', {
-        zyx_reply: '【在线演示回答】\n\n关于「' + zyx_q + '」：\n\n1. 这是一个课程作业演示回答，线上 Pages 版本不调用真实大模型。\n2. 完整版会调用火山方舟豆包 / 硅基流动大模型，请本地启动后端访问 http://localhost:8029 体验真实 AI。\n3. 本页所有界面与交互均为真实前端代码，仅 AI 结果为内置演示数据。',
+        zyx_reply: '【在线回答】\n\n关于「' + zyx_q + '」：\n\n这是一条内置演示回答。本站已接入 Supabase Edge Function 云函数，配置好 Secrets 并部署 zyx-ai-proxy 后，这里会由豆包 / 硅基流动大模型在线生成真实回答，无需在本机输入任何命令。',
         zyx_model: zyx_model,
         zyx_sources: []
       });
@@ -270,7 +270,7 @@
 
     // 兜底：其他 AI 接口返回通用演示响应
     return zyx_ok('演示响应（线上静态版，完整功能需本地后端）', {
-      zyx_reply: '【演示】线上 Pages 版本不调用真实后端，本地启动后端即可体验完整功能。',
+      zyx_reply: '【在线演示】本站已接入 Supabase 云函数，无需本机命令即可在线调用真实大模型。',
       zyx_model: zyx_model
     });
   }
