@@ -1,0 +1,8 @@
+{
+  "code": 0,
+  "msg": "Supabase 默认配置加载成功（静态快照）",
+  "data": {
+    "zyx_user": "https://xmmmtsegqgviqziagobu.supabase.co",
+    "zyx_password": "••••••••（静态快照不显示 Key）"
+  }
+}

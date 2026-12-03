@@ -50,13 +50,13 @@
     zyx_text.style.cssText = 'flex:1';
     zyx_text.innerHTML =
       '<strong style="color:#fff">在线预览说明：</strong>' +
-      '本站用 GitHub Pages 托管，只能放静态文件，没有后端。' +
-      'AI 对话、语音识别、图像识别、生成式界面等功能需要在本机启动后端：' +
+      '本站用 GitHub Pages 托管。<strong style="color:#5eead4">科技新闻、图文列表、知识库文档、数据库连接</strong>' +
+      '已通过 Supabase 云端数据的静态快照展示，可直接查看。' +
+      'AI 对话、语音识别、图像识别、视频分析、生成式界面等功能需要本机启动后端：' +
       '<code style="background:#1e293b;padding:2px 6px;border-radius:5px">cd backend</code> → ' +
       '<code style="background:#1e293b;padding:2px 6px;border-radius:5px">npm i</code> → ' +
-      '<code style="background:#1e293b;padding:2px 6px;border-radius:5px">npm start</code>' +
-      '，然后访问 <a href="http://localhost:8029" style="color:#a5b4fc">http://localhost:8029</a>。' +
-      '纯静态页面（如跟做手册）不受影响，可直接浏览。';
+      '<code style="background:#1e293b;padding:2px 6px;border-radius:5px">npm run start</code>' +
+      '，然后访问 <a href="http://localhost:8029" style="color:#a5b4fc">http://localhost:8029</a>。';
 
     const zyx_close = document.createElement('button');
     zyx_close.type = 'button';

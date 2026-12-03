@@ -1,0 +1,12 @@
+{
+  "code": 0,
+  "msg": "Supabase 数据库连接成功（静态快照，数据来自 Supabase 云端）",
+  "data": {
+    "zyx_provider": "Supabase (PostgreSQL)",
+    "zyx_url": "https://xmmmtsegqgviqziagobu.supabase.co",
+    "zyx_key": "sb_publishable_••••",
+    "zyx_testTable": "zyx_tech_news",
+    "zyx_rowCount": 8,
+    "zyx_connected": true
+  }
+}

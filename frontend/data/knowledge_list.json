@@ -1,0 +1,25 @@
+{
+  "code": 0,
+  "msg": "知识库文档加载成功（静态快照）",
+  "data": {
+    "zyx_list": [
+      {
+        "zyx_doc_name": "课程项目说明.md",
+        "zyx_chunk_count": 8,
+        "zyx_updated_at": "2026-12-03T05:50:29.592274+00:00"
+      },
+      {
+        "zyx_doc_name": "中华美食街服务手册.docx",
+        "zyx_chunk_count": 1,
+        "zyx_updated_at": "2026-12-03T05:50:29.592274+00:00"
+      },
+      {
+        "zyx_doc_name": "LLM实践FAQ.pptx",
+        "zyx_chunk_count": 1,
+        "zyx_updated_at": "2026-12-03T05:50:29.592274+00:00"
+      }
+    ],
+    "zyx_total_docs": 3,
+    "zyx_total_chunks": 10
+  }
+}

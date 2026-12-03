@@ -1,0 +1,89 @@
+{
+  "code": 0,
+  "msg": "科技新闻列表加载成功（静态快照）",
+  "data": {
+    "zyx_list": [
+      {
+        "zyx_id": 1,
+        "zyx_title": "MySQL 8.0 索引优化实践",
+        "zyx_summary": "介绍 B+ 树索引、覆盖索引与执行计划分析在日常查询优化中的具体用法。",
+        "zyx_source": "数据库技术周刊",
+        "zyx_category": "数据库",
+        "zyx_published_at": "2026-11-18",
+        "zyx_url": "https://www.mysql.com/",
+        "zyx_created_at": "2026-12-03T05:50:29.592274+00:00"
+      },
+      {
+        "zyx_id": 2,
+        "zyx_title": "Node.js 服务端性能调优入门",
+        "zyx_summary": "从事件循环、连接池与日志采样三个角度总结 Node.js 服务的常见优化思路。",
+        "zyx_source": "前端开发者日报",
+        "zyx_category": "后端开发",
+        "zyx_published_at": "2026-11-17",
+        "zyx_url": "https://nodejs.org/",
+        "zyx_created_at": "2026-12-03T05:50:29.592274+00:00"
+      },
+      {
+        "zyx_id": 3,
+        "zyx_title": "HarmonyOS 应用开发入门指南",
+        "zyx_summary": "梳理 ArkTS 基础语法、Ability 生命周期与 declarative UI 的学习路线。",
+        "zyx_source": "鸿蒙开发者社区",
+        "zyx_category": "移动开发",
+        "zyx_published_at": "2026-11-16",
+        "zyx_url": "https://developer.huawei.com/",
+        "zyx_created_at": "2026-12-03T05:50:29.592274+00:00"
+      },
+      {
+        "zyx_id": 4,
+        "zyx_title": "Web Components 原生组件化方案",
+        "zyx_summary": "讲解 Custom Elements 与 Shadow DOM 如何不依赖框架实现组件复用。",
+        "zyx_source": "Web 标准观察",
+        "zyx_category": "前端开发",
+        "zyx_published_at": "2026-11-15",
+        "zyx_url": "https://www.w3.org/",
+        "zyx_created_at": "2026-12-03T05:50:29.592274+00:00"
+      },
+      {
+        "zyx_id": 5,
+        "zyx_title": "人工智能辅助编程工具实践",
+        "zyx_summary": "结合代码补全、单元测试生成与文档编写场景，讨论 AI 辅助开发的实践方法。",
+        "zyx_source": "开发者技术前线",
+        "zyx_category": "人工智能",
+        "zyx_published_at": "2026-11-14",
+        "zyx_url": "https://github.com/",
+        "zyx_created_at": "2026-12-03T05:50:29.592274+00:00"
+      },
+      {
+        "zyx_id": 6,
+        "zyx_title": "开源社区代码协作流程解析",
+        "zyx_summary": "从 Fork、分支管理到 Pull Request 评审，介绍开源项目的标准协作流程。",
+        "zyx_source": "开源中国",
+        "zyx_category": "开源生态",
+        "zyx_published_at": "2026-11-13",
+        "zyx_url": "https://opensource.org/",
+        "zyx_created_at": "2026-12-03T05:50:29.592274+00:00"
+      },
+      {
+        "zyx_id": 7,
+        "zyx_title": "Web 性能优化常见手段总结",
+        "zyx_summary": "汇总资源压缩、图片懒加载、缓存策略与首屏渲染优化等常用技术手段。",
+        "zyx_source": "前端性能实验室",
+        "zyx_category": "性能优化",
+        "zyx_published_at": "2026-11-12",
+        "zyx_url": "https://web.dev/",
+        "zyx_created_at": "2026-12-03T05:50:29.592274+00:00"
+      },
+      {
+        "zyx_id": 8,
+        "zyx_title": "数据隐私保护与信息安全基础",
+        "zyx_summary": "介绍最小权限原则、数据脱敏与传输加密在应用开发中的落地方式。",
+        "zyx_source": "信息安全简报",
+        "zyx_category": "信息安全",
+        "zyx_published_at": "2026-11-11",
+        "zyx_url": "https://www.owasp.org/",
+        "zyx_created_at": "2026-12-03T05:50:29.592274+00:00"
+      }
+    ],
+    "zyx_total": 8
+  }
+}
