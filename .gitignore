@@ -18,4 +18,5 @@ npm-debug.log*
 .uploads/
 backend/debug_audio/
 backend/tmp/
+supabase/.temp/
 *.log

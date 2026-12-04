@@ -73,3 +73,33 @@
 - "人设写在云函数白名单里，前端只能选 action 不能改 prompt，防止提示词注入。"
 - "本地 8029 的 Express 后端和云端 Edge Function 是同一套业务逻辑的两种部署形态，数据都在 Supabase，代码可互相迁移。"
 - "云函数未部署时前端自动降级为演示数据，保证答辩现场网络异常也能展示。"
+
+## 五、2026-12-04 实际部署记录（Supabase CLI）
+
+- 项目：zhaoyuxin Project（ref：`xmmmtsegqgviqziagobu`）
+- 云函数：`zyx-ai-proxy`，已部署成功
+- 部署命令（`--use-api` 表示服务端打包，无需本机 Docker）：
+
+```bash
+npx supabase functions deploy zyx-ai-proxy \
+  --remote=xmmmtsegqgviqziagobu --use-api --yes
+```
+
+- Secrets 写入（共 12 个，值从 `backend/.env` 读取，未回显、未入库）：
+  `ARK_API_KEY`、`ARK_BASE_URL`、`ARK_EP_ID`、
+  `SILICONFLOW_API_KEY`、`SILICONFLOW_BASE_URL`、`SILICONFLOW_MODEL`、`SILICONFLOW_VISION_MODEL`、`SILICONFLOW_ASR_MODEL`、
+  `QINIU_API_KEY`、`QINIU_BASE_URL`、`QINIU_MODEL`、`QINIU_ASR_MODEL`
+- 写入命令：
+
+```bash
+npx supabase secrets set --env-file <过滤后的 .env> \
+  --remote=xmmmtsegqgviqziagobu --yes
+```
+
+- 验证结果（2026-12-04 09:00 左右）：
+  - `OPTIONS /functions/v1/zyx-ai-proxy` → HTTP 200
+  - `POST` `action=tutor`、`provider=ark` → `code:0`，模型 `doubao-seed-2-1-turbo-260628`，正确回答 TCP 三次握手
+  - `POST` `action=chat`、`provider=siliconflow` → `code:0`，模型 `deepseek-ai/DeepSeek-V4-Flash`
+- 权限坑：Scoped Access Token 必须同时具备 `edge_functions_write` 与 `edge_functions_secrets_write`，否则 CLI 返回 403；只勾 Project / Database 不够。
+- 认证坑：云函数默认 `verify_jwt=true`，前端携带项目 anon key（JWT）即可通过，无需 `--no-verify-jwt`。
+- 排查提示：在 Windows Git Bash 里用 curl 直接传中文字面量可能被终端编码破坏，模型会误报「乱码」；用 Unicode 转义或浏览器实测更可靠。

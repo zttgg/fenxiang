@@ -730,3 +730,19 @@ Api-key：【已省略，见 backend/.env】
 3. 更新 `zyx_pages_notice.js` 提示条为"在线版（Supabase 云函数）：AI 功能通过 Edge Function 调用真实大模型，未部署则回退演示"。
 4. 新增 `backend/zyx_supabase_functions.md`：详细中文部署文档——配置 Secrets（ARK_*/SILICONFLOW_*/QINIU_*）、Dashboard 创建 `zyx-ai-proxy` 函数粘贴代码、验证、常见坑、答辩话术。
 5. 现实约束：本机无 Supabase CLI、无 access token，无法代部署，需用户在 Dashboard 网页操作（文档已写）。前端 JS 语法检查通过。 | Tencent Hunyuan Hy
+
+---
+2026-12-04 08:47 | 提示词全文：我想用supabase，你帮我实现（选择方案 A：由 AI 全程执行部署） | deepseek-flash
+
+进行中：已确认 Supabase 数据库匿名读取 HTTP 200，Edge Function zyx-ai-proxy 当前返回 404（未部署）；已准备好 Supabase CLI 3.5.0（npx）、部署命令（--remote=xmmmtsegqgviqziagobu --use-api）与 Secrets 写入方案。等待用户生成账号级 Personal Access Token（sbp_）后执行：写入 ARK_* / SILICONFLOW_* / QINIU_* Secrets、部署云函数、实测并更新文档。
+
+---
+2026-12-04 09:03 | 提示词全文：继续执行方案 A（用户先后提供 Supabase Personal Access Token） | deepseek-flash
+
+完成情况：
+1. 令牌权限排错：前两个 Scoped Token 缺少 edge_functions_write / edge_functions_secrets_write，CLI 返回 403；第三个令牌权限齐全。
+2. 写入 12 个云函数 Secrets（ARK_* / SILICONFLOW_* / QINIU_*），值来自 backend/.env，未回显、未入库。
+3. 使用 Supabase CLI 3.5.0 部署 zyx-ai-proxy：`npx supabase functions deploy zyx-ai-proxy --remote=xmmmtsegqgviqziagobu --use-api --yes`，部署成功。
+4. 实测：OPTIONS 200；tutor + ark 返回 code=0、模型 doubao-seed-2-1-turbo-260628，正确回答 TCP 三次握手；chat + siliconflow 返回 code=0。GitHub Pages 前端将自动走云函数，失败仍回退演示数据。
+5. 已追加部署记录到 backend/zyx_supabase_functions.md 与接口记录 backend/zyx_interface.md；已删除临时令牌与密钥文件（仓库外）。
+6. 提醒用户：到 Supabase Access Tokens 页面 Revoke 本次使用的 3 个令牌。

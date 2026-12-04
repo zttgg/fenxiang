@@ -9,7 +9,7 @@
 - 姓名：赵雨欣
 - 学号：24001011029
 - 项目类别：自选
-- 技术栈：原生 HTML / CSS / JavaScript + Node.js / Express / MySQL
+- 技术栈：原生 HTML / CSS / JavaScript + Node.js / Express + Supabase (PostgreSQL)
 
 ## 目录结构
 
@@ -25,7 +25,7 @@ quanzhan1029/
 │   ├── app.js                服务入口（端口 8029，托管 frontend/）
 │   ├── routes/               路由
 │   ├── controllers/          控制器
-│   ├── models/               数据模型与数据库连接池
+│   ├── models/               数据模型与 Supabase 连接
 │   ├── config/               配置
 │   ├── middleware/           中间件
 │   ├── utils/                统一响应工具
@@ -46,7 +46,7 @@ quanzhan1029/
    npm i
    ```
 
-2. 将 `.env.example` 复制为 `.env`，填写 `DB_HOST`、`DB_USER`、`DB_PASSWORD`、`DB_NAME`。数据库凭据只写入 `.env`，该文件已加入 `.gitignore`。
+2. 将 `.env.example` 复制为 `.env`，填写 `SUPABASE_URL`、`SUPABASE_ANON_KEY` 以及所用大模型的 API Key。凭据只写入 `.env`，该文件已加入 `.gitignore`。
 
 3. 启动服务：
 
@@ -55,6 +55,11 @@ quanzhan1029/
    ```
 
 4. 浏览器访问 `http://localhost:8029`。
+
+## 线上部署
+
+GitHub Pages 只托管静态页面，AI 能力通过 Supabase Edge Function `zyx-ai-proxy` 在云端调用大模型；
+部署步骤、Secrets 配置与排错见 `backend/zyx_supabase_functions.md`。
 
 ## 约定说明
 

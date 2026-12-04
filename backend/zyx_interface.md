@@ -1182,3 +1182,46 @@ curl -X POST -F "video=@lesson.mp4" -F "slice=10" http://localhost:8029/api/vide
 - 说明：模型只允许输出 8 种区块（hero / stats / cards / form / list / chart / notice / cta），后端做白名单过滤、数量上限（7 个区块、6 张卡片、8 个表单字段）与字段长度截断；失败的兼容返回 `code=1` 并附带 `zyx_raw_reply` 便于排查。
 - 实测：请求奶茶店点单需求 → `code=0`，返回 6 个区块（hero、cards、chart、form、notice、cta）；前端 genui.html 渲染后表单可填写，提交后底部数据面板输出 JSON。
 - 修改时间：2026-11-30 13:31:40
+
+## POST /functions/v1/zyx-ai-proxy（Supabase Edge Function 云 AI 代理）
+
+- HTTP 方法：POST（另有 OPTIONS 预检）
+- 部署环境：Supabase 项目 xmmmtsegqgviqziagobu，函数名 zyx-ai-proxy
+- 用途：GitHub Pages 等无本地 Node 后端的环境下，前端通过云函数调用大模型；大模型 Key 只存放在 Supabase Secrets，前端拿不到。
+- 请求参数（JSON）：
+  - `messages`：必填，消息数组，元素为 `{ role, content }`
+  - `action`：可选，`tutor` / `catering` / `travel` / `vision` / `sentiment` / `chat`；命中白名单时由云函数注入对应 system 人设
+  - `provider`：可选，`ark`（默认）/ `siliconflow` / `qiniu`
+  - `jsonMode`：可选，布尔，true 时要求模型返回 JSON 对象
+- 请求示例：
+
+```json
+{
+  "action": "tutor",
+  "provider": "ark",
+  "messages": [
+    { "role": "user", "content": "请解释 TCP 三次握手" }
+  ]
+}
+```
+
+- 响应格式（成功）：
+
+```json
+{
+  "code": 0,
+  "msg": "云函数 AI 调用成功",
+  "data": {
+    "zyx_reply": "……",
+    "zyx_model": "doubao-seed-2-1-turbo-260628",
+    "zyx_usage": { "total_tokens": 202 },
+    "zyx_action": "tutor",
+    "zyx_provider": "ark"
+  }
+}
+```
+
+- 响应格式（失败）：`{ "code": 1, "msg": "云函数处理失败：...", "data": {} }`
+- 认证：请求头需带 `apikey: <SUPABASE_ANON_KEY>` 与 `Authorization: Bearer <SUPABASE_ANON_KEY>`；云函数保持默认 `verify_jwt=true`。
+- 实测：2026-12-04 部署后，`OPTIONS` 返回 200；`tutor + ark` 返回 `code=0` 并正确回答 TCP 三次握手；`chat + siliconflow` 返回 `code=0`。
+- 修改时间：2026-12-04 09:03
