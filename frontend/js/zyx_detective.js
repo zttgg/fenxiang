@@ -468,7 +468,9 @@
       zyx_enterGame(zyx_data);
     } catch (zyx_error) {
       console.error('[zyx][detective] 载入内置案件失败：', zyx_error);
-      zyx_setStatus('案件载入失败，请检查 8029 端口', 'error');
+      zyx_setStatus(/^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname)
+        ? '案件载入失败，请确认 8029 后端已启动'
+        : '案件载入失败，请刷新页面或稍后重试', 'error');
     } finally {
       zyx_busy = false;
     }

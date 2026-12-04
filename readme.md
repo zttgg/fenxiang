@@ -58,7 +58,8 @@ quanzhan1029/
 
 ## 线上部署
 
-GitHub Pages 只托管静态页面，AI 能力通过 Supabase Edge Function `zyx-ai-proxy` 在云端调用大模型；
+GitHub Pages 只托管静态页面：AI 对话与图像识别通过 Supabase Edge Function `zyx-ai-proxy` 在云端调用大模型；
+视频分析、错题复盘、生成式界面、语音识别、知识库管理、侦探社等工具类在线上使用内置演示数据。
 部署步骤、Secrets 配置与排错见 `backend/zyx_supabase_functions.md`。
 
 ## 约定说明

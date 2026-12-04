@@ -103,3 +103,13 @@ npx supabase secrets set --env-file <过滤后的 .env> \
 - 权限坑：Scoped Access Token 必须同时具备 `edge_functions_write` 与 `edge_functions_secrets_write`，否则 CLI 返回 403；只勾 Project / Database 不够。
 - 认证坑：云函数默认 `verify_jwt=true`，前端携带项目 anon key（JWT）即可通过，无需 `--no-verify-jwt`。
 - 排查提示：在 Windows Git Bash 里用 curl 直接传中文字面量可能被终端编码破坏，模型会误报「乱码」；用 Unicode 转义或浏览器实测更可靠。
+
+## 六、2026-12-04 第二轮线上修复
+
+1. 云函数新增 `service` 人设，并把 `/api/chat`、`/api/ark_chat` 映射为 `tutor`，`/api/service` 映射为 `service + qiniu`；已重新部署并实测 `service + qiniu` 返回 `code=0`。
+2. 前端 `zyx_static_api.js` 调整路由：
+   - 通用聊天、图像识别 → Supabase 云函数（失败回退演示）；
+   - 视频分析、错题复盘、生成式界面、语音识别、知识库上传/删除、侦探社 → 内置演示，不经过云函数。
+3. 补齐静态演示数据与结构：侦探社完整案件（4 嫌疑人 / 6 地点 / 8 线索）、生成式界面 6 个合法区块、情感分析结构化字段、接口测试页 13 个接口、模型列表 `zyx_model`、自动字幕 `zyx_slice`、知识库上传/删除提示、流式聊天 SSE、视频导出明确错误提示。
+4. 修复 16 个 HTML 里的字面量 `` `n `` 转义残留；线上提示条与 8029 错误文案改为按环境显示。
+5. 验证：`node --check` 通过；Node 模拟 github.io 环境覆盖 20+ 接口断言全部通过；云函数重新部署成功。

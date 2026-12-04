@@ -1225,3 +1225,39 @@ curl -X POST -F "video=@lesson.mp4" -F "slice=10" http://localhost:8029/api/vide
 - 认证：请求头需带 `apikey: <SUPABASE_ANON_KEY>` 与 `Authorization: Bearer <SUPABASE_ANON_KEY>`；云函数保持默认 `verify_jwt=true`。
 - 实测：2026-12-04 部署后，`OPTIONS` 返回 200；`tutor + ark` 返回 `code=0` 并正确回答 TCP 三次握手；`chat + siliconflow` 返回 `code=0`。
 - 修改时间：2026-12-04 09:03
+
+## /functions/v1/zyx-ai-proxy 人设映射补充（2026-12-04）
+
+- HTTP 方法：POST
+- 变更内容：云函数 `zyx_PERSONAS` 新增 `service` 人设（在线客服）；前端映射调整如下：
+  - `/api/chat`、`/api/ark_chat`、`/api/029/chat`、`/api/029/ark_chat` → `action=tutor`、`provider=ark`
+  - `/api/service` → `action=service`、`provider=qiniu`
+  - `/api/catering_chat` → `action=catering`、`provider=siliconflow`
+- 说明：线上工具类接口（视频分析、错题复盘、生成式界面、语音识别、知识库上传/删除、侦探社）改由 `frontend/js/zyx_static_api.js` 内置演示响应，不经过云函数；通用聊天与图像识别继续走云函数。
+- 请求示例：
+
+```json
+{
+  "action": "service",
+  "provider": "qiniu",
+  "messages": [{ "role": "user", "content": "请用一句话介绍你自己" }]
+}
+```
+
+- 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "云函数 AI 调用成功",
+  "data": {
+    "zyx_reply": "我是一个专业、友好、耐心的在线客服助手……",
+    "zyx_model": "qwen/qwen3.8-flash-next",
+    "zyx_action": "service",
+    "zyx_provider": "qiniu"
+  }
+}
+```
+
+- 实测：2026-12-04 09:20，`service + qiniu` 返回 `code=0`。
+- 修改时间：2026-12-04 09:20

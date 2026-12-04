@@ -746,3 +746,31 @@ Api-key：【已省略，见 backend/.env】
 4. 实测：OPTIONS 200；tutor + ark 返回 code=0、模型 doubao-seed-2-1-turbo-260628，正确回答 TCP 三次握手；chat + siliconflow 返回 code=0。GitHub Pages 前端将自动走云函数，失败仍回退演示数据。
 5. 已追加部署记录到 backend/zyx_supabase_functions.md 与接口记录 backend/zyx_interface.md；已删除临时令牌与密钥文件（仓库外）。
 6. 提醒用户：到 Supabase Access Tokens 页面 Revoke 本次使用的 3 个令牌。
+
+---
+2026-12-04 09:10 | 提示词全文：用户截图 AI 侦探社页面显示「案件载入失败，请检查 8029 端口」（线上 GitHub Pages），要求修复 | deepseek-flash
+
+完成情况：
+1. 定位：`frontend/js/zyx_static_api.js` 中 `/api/detective/demo` 的演示响应只有标题和空数组，缺少 `zyx_victim` / `zyx_suspects` / `zyx_locations` 等字段；`zyx_detective.js` 渲染时抛错，走到「请检查 8029 端口」兜底提示。
+2. 修复：把后端内置案件（雨夜·第七排书架）完整迁入静态演示层；新增 `zyx_publicDetectiveCase` / `zyx_detectiveSearch` / `zyx_detectiveInterrogate` / `zyx_detectiveHint` / `zyx_detectiveAccuse`；侦探社 POST 接口不再走云函数，直接由内置案件响应（服务端有状态玩法无法用无状态云函数实现）。
+3. 验证：`node --check` 通过；临时 Node 脚本模拟 github.io 环境，demo 返回 4 名嫌疑人 / 6 个地点 / 8 条线索；搜查依次返回黄铜书立、半页鉴定报告；审问、提示、指认均 code=0，指认 s_gu 得 S 级 100 分。
+4. 当前仅修改本地文件，等待用户确认后再提交推送。
+
+---
+2026-12-04 09:20 | 提示词全文：都修复 | deepseek-flash
+
+完成情况：
+1. 修复 16 个 HTML 页面的字面量 `` `n `` 转义残留（index / ai / chat / detective / genui / llm / mistake / review / service / speech / test / travel-video / travel / tutor / video / vision）。
+2. 修复线上静态演示完整性：
+   - 侦探社：迁入完整内置案件（4 嫌疑人 / 6 地点 / 8 线索），补齐搜查 / 审问 / 提示 / 指认演示；
+   - 生成式界面：演示区块改为渲染器支持的 hero / stats / cards / form / notice / cta；
+   - 情感分析：补齐 `zyx_score` / `zyx_keywords` / `zyx_summary`，`zyx_sentiment` 改为 `positive`；
+   - 接口测试页：`/api/029/info` 返回 13 个接口与学号信息；
+   - 模型列表补 `zyx_model`；自动字幕补 `zyx_slice`；知识库上传 / 删除返回演示提示；
+   - 流式聊天 `/api/llm_stream` 返回内置 SSE；视频导出返回明确的 400 提示；
+   - 029 别名同步补齐。
+3. 调整云函数路由：工具类接口走内置演示，通用聊天 / 图像识别走云函数；`/api/chat`、`/api/ark_chat` → `tutor`，`/api/service` → `service + qiniu`，`/api/catering_chat` → `catering`。
+4. 新增云函数 `service` 人设并重新部署，实测 `service + qiniu` 返回 `code=0`。
+5. 修复线上提示条文案与 8029 错误提示（按 localhost 判断）。
+6. 验证：`node --check` 通过；临时 Node 测试覆盖 20+ 接口全部断言通过；云函数部署成功。
+7. 文档：追加 `backend/zyx_interface.md`、`backend/zyx_supabase_functions.md` 记录；更新 readme 线上说明。

@@ -119,7 +119,9 @@
       }
     } catch (zyx_error) {
       console.error('[zyx][mistake] 请求异常：', zyx_error);
-      zyx_setStatus('无法连接后端服务，请检查 8029 端口', 'error');
+      zyx_setStatus(/^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname)
+        ? '无法连接后端服务，请检查 8029 端口'
+        : '请求失败，请刷新页面或稍后重试', 'error');
     } finally {
       zyx_busy = false;
     }
